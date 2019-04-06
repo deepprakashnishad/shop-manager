@@ -1,0 +1,130 @@
+/**
+ * Route Mappings
+ * (sails.config.routes)
+ *
+ * Your routes tell Sails what to do each time it receives a request.
+ *
+ * For more information on configuring custom routes, check out:
+ * https://sailsjs.com/anatomy/config/routes-js
+ */
+
+module.exports.routes = {
+
+  /***************************************************************************
+  *                                                                          *
+  * Make the view located at `views/homepage.ejs` your home page.            *
+  *                                                                          *
+  * (Alternatively, remove this and add an `index.html` file in your         *
+  * `assets` directory)                                                      *
+  *                                                                          *
+  ***************************************************************************/
+
+  '/': { view: 'pages/homepage' },
+
+
+  /***************************************************************************
+  *                                                                          *
+  * More custom routes here...                                               *
+  * (See https://sailsjs.com/config/routes for examples.)                    *
+  *                                                                          *
+  * If a request to a URL doesn't match any of the routes in this file, it   *
+  * is matched against "shadow routes" (e.g. blueprint routes).  If it does  *
+  * not match any of those, it is matched against static assets.             *
+  *                                                                          *
+  ***************************************************************************/
+
+  'POST /UserLogin': {controller: "UserLogin", action:"signup"},
+  'DELETE /UserLogin/:personId': {controller: "UserLogin", action:"delete"},
+  'PUT /UserLogin': {controller: "UserLogin", action:"update"},
+  'POST /UserLogin/login': {
+      controller: "UserLogin", 
+      action:"login"
+  },
+
+  'POST /Role': {controller: "Role", action:"create"},
+  'DELETE /Role/:id': {controller: "Role", action:"delete"},
+  'PUT /Role': {controller: "Role", action:"update"},
+  'PUT /Role/updatePermissionCollection': {controller: "Role", action:"updateRolePermissions"},
+  'GET /Role': {controller: "Role", action:"get"},
+
+  'POST /Permission': {controller: "Permission", action:"create"},
+  'DELETE /Permission/:id': {controller: "Permission", action:"delete"},
+  'PUT /Permission': {controller: "Permission", action:"update"},
+  'GET /Permission': {controller: "Permission", action:"get"},
+
+  'POST /Person': {controller: "Person", action:"create"},
+  'DELETE /Person/:id': {controller: "Person", action:"delete"},
+  'PUT /Person': {controller: "Person", action:"update"},  
+  'GET /Person': {controller: "Person", action:"get"},  
+  'GET /Person/get': {controller: "Person", action:"fetchFilteredList"},  
+  'PATCH /Person/assignPermission': {controller: "Person", action:"assignPermissionToPerson"},  
+  'PATCH /Person/removePermission': {controller: "Person", action:"removePermissionFromPerson"}, 
+  'PATCH /Person/updatePermissionCollection': {controller: "Person", action:"updatePermissions"}, 
+
+  'POST /Address': {controller: "Address", action:"create"},
+  'DELETE /Address/:id': {controller: "Address", action:"delete"},
+  'PUT /Address': {controller: "Address", action:"update"},
+  'GET /Address': {controller: "Address", action:"get"},
+
+  'POST /Brand': {controller: "Brand", action:"create"},
+  'DELETE /Brand/:id': {controller: "Brand", action:"delete"},
+  'PUT /Brand': {controller: "Brand", action:"update"},
+  'GET /Brand': {controller: "Brand", action:"get"},
+  'POST /Brand/uploadAvatar': {controller: "Brand", action:"uploadAvatar"},
+
+  'POST /Facet': {controller: "Facet", action:"create"},
+  'DELETE /Facet/:id': {controller: "Facet", action:"delete"},
+  'PUT /Facet': {controller: "Facet", action:"update"},
+  'GET /Facet': {controller: "Facet", action:"get"},
+
+  'POST /Category': {controller: "Category", action:"create"},
+  'DELETE /Category/:id': {controller: "Category", action:"delete"},
+  'PUT /Category': {controller: "Category", action:"update"},
+  'GET /Category': {controller: "Category", action:"get"},
+  'GET /Category/fetchCategoryTree': {controller: "Category", action:"fetchCategoryTree"},
+  'PATCH /Category/assignFacets': {controller: "Category", action:"assignFacets"},  
+  'PATCH /Category/removeFacets': {controller: "Category", action:"removeFacets"}, 
+  'PATCH /Category/updateFacets': {controller: "Category", action:"updateFacets"}, 
+  'PATCH /Category/assignParents': {controller: "Category", action:"assignParents"},  
+  'PATCH /Category/removeParents': {controller: "Category", action:"removeParents"}, 
+  'PATCH /Category/updateParents': {controller: "Category", action:"updateParents"},
+  'PATCH /Category/assignChildrens': {controller: "Category", action:"assignChildrens"},  
+  'PATCH /Category/removeChildrens': {controller: "Category", action:"removeChildrens"}, 
+  'PATCH /Category/updateChildrens': {controller: "Category", action:"updateChildrens"},  
+
+  'POST /CategoryTree': {controller: "CategoryTree", action:"create"},
+  'DELETE /CategoryTree/:id': {controller: "CategoryTree", action:"delete"},
+  'PUT /CategoryTree': {controller: "CategoryTree", action:"update"},
+  'GET /CategoryTree': {controller: "CategoryTree", action:"get"},
+  'GET /CategoryTree/fetchCategoryTree': {controller: "CategoryTree", action:"fetchCategoryTree"},
+
+  'POST /Product': {controller: "Product", action:"create"},
+  'POST /Product/uploadImages': {controller: "Product", action:"uploadImages"},
+  'DELETE /Product/:id': {controller: "Product", action:"delete"},
+  'PUT /Product': {controller: "Product", action:"update"},
+  'GET /Product': {controller: "Product", action:"get"},
+  'GET /Product/:id': {controller: "Product", action:"getProductById"},
+  'PATCH /Product/assignVariants': {controller: "Product", action:"assignVariants"},  
+  'PATCH /Product/removeVariants': {controller: "Product", action:"removeVariants"},
+
+  'POST /Variant': {controller: "Variant", action:"create"},
+  'DELETE /Variant/:id': {controller: "Variant", action:"delete"},
+  'PUT /Variant': {controller: "Variant", action:"update"},
+  'GET /VariantById/:id': {controller: "Variant", action:"getById"},
+  'GET /VariantsByProduct/:productId': {controller: "Variant", action:"getProductById"},
+
+  'POST /Store': {controller: "Store", action:"create"},
+  'DELETE /Store/:id': {controller: "Store", action:"delete"},
+  'PUT /Store': {controller: "Store", action:"update"},
+  'GET /Store': {controller: "Store", action:"get"},
+
+  'POST /Inventory': {controller: "Inventory", action:"create"},
+  'DELETE /Inventory/:storeid/:productid': {controller: "Inventory", action:"delete"},
+  'PUT /Inventory': {controller: "Inventory", action:"update"},
+  'GET /Inventory': {controller: "Inventory", action:"get"},
+
+  'POST /Price': {controller: "Price", action:"create"},
+  'DELETE /Price/:storeid/:productid': {controller: "Price", action:"delete"},
+  'PUT /Price': {controller: "Price", action:"update"},
+  'GET /Price': {controller: "Price", action:"get"},
+};

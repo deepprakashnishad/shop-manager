@@ -181,12 +181,13 @@ module.exports = {
 
   getProductById: async function(req, res){
     var product = await Product.findOne({id: req.params.id});
-    return res.successResponse(product, 200, null, true, `${product.id} has been found`);
+    return res.successResponse(product, 200, null, true, `${product.name} has been found`);
   },
 
   uploadImages: async function (req, res) {
+    var reqProduct = JSON.parse(req.body.data);
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "permission": "CREATE_PRODUCT, UPDATE_PRODUCT"})
+      {token: req.headers.authorization, "permission": "UPDATE_PRODUCT"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -200,8 +201,10 @@ module.exports = {
         let file = req._fileparser.upstreams[0]._files[i];
       
         let filename = file.stream.filename.replace(/ /g,'_');
+        var path = `images/products/${reqProduct.id}`;
+        // var path = require('path').resolve(sails.config.paths.public, `/images/products/${reqProduct.id}`);
         req.file('product_image').upload({
-          dirname: require('path').resolve(sails.config.appPath, `assets/images/products/${req.body.id}/`),
+          dirname: `${sails.config.paths.public}/${path}`,
           saveAs:filename,
           maxBytes: 1000000
         },async function whenDone(err, uploadedFiles) {
@@ -213,15 +216,67 @@ module.exports = {
           if (uploadedFiles.length === 0){
             return res.badRequest('No file was uploaded');
           }
+          var product = await Product.findOne({id: reqProduct.id});
+          if (product.assets !== null && product.assets.hasOwnProperty("imgs")) {
+            product.assets.imgs.push({
+              img: {
+                src: `${sails.config.custom.baseurl}/${path}/${filename}`
+              }
+            });  
+          }else{
+            product.assets = {imgs:[{
+              img: {
+                src: `${sails.config.custom.baseurl}/${path}/${filename}`
+              }
+            }]};
+          }
+          
+          try{
+            product = await Product.updateOne({id: reqProduct.id}, {assets:  product.assets});
+            return res.successResponse({product:product, msg: "Upload successfull"}, 200, null, false, "Image uploaded successfully");  
+          }catch(e){
+            console.log(e);
+          }          
         });
       }
-      return res.successResponse({msg: "Upload successfull"}, 200, null, false, "Image uploaded successfully");
-
     } else {
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
     }
     
   },
+
+  removeProductImage:async function(req, res){
+    const isAuthorized = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_PRODUCT"})
+    .intercept('tokenExpired', ()=>{
+      return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
+    })
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
+    });
+    if (isAuthorized) {
+      if(req.body.item.img.src.indexOf(sails.config.custom.baseurl)>-1){
+        var path = req.body.item.img.src.replace(sails.config.custom.baseurl,sails.config.paths.public);
+        var fs = require('fs');
+        fs.unlink(path,async function(err){
+          if(err){
+            console.log(err);
+          }else{
+            console.log("File deleted successfully");
+          }
+
+          var product = await Product.updateOne({id: req.body.id}, {assets: {imgs: req.body.newAssets}});
+          return res.successResponse(product, 200, null, false, "Product image deleted successfully");              
+        });
+      }else{
+        return res.successResponse({msg: "Need to upload to google storage"}, 200, null, false, "Permission denied");      
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");      
+    }
+  }
 };
 
 

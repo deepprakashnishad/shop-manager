@@ -91,7 +91,6 @@ module.exports = {
       var password = creds[1];
     }
     var user = await UserLogin.findOne({'userid': username}).populate("person");
-    console.log(user);
     const hashedSentPassword = await sails.helpers.hash.with({inputStr:password});
     if (user && user.password==hashedSentPassword) {
       var person = await Person.findOne({'id': user.person.id}).populate("role").populate("permissions")

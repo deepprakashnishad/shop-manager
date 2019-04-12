@@ -19,5 +19,7 @@ module.exports.custom = {
   // mailgunSecret: '***REMOVED***',
   // stripeSecret: '***REMOVED***',
   // …
-  baseUrl: 'http://localhost:1337/',
+  baseurl: 'http://localhost:1337',
+
+  firebaseAdmin:{}
 };

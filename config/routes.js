@@ -99,19 +99,22 @@ module.exports.routes = {
   'GET /CategoryTree/fetchCategoryTree': {controller: "CategoryTree", action:"fetchCategoryTree"},
 
   'POST /Product': {controller: "Product", action:"create"},
-  'POST /Product/uploadImages': {controller: "Product", action:"uploadImages"},
   'DELETE /Product/:id': {controller: "Product", action:"delete"},
   'PUT /Product': {controller: "Product", action:"update"},
   'GET /Product': {controller: "Product", action:"get"},
   'GET /Product/:id': {controller: "Product", action:"getProductById"},
   'PATCH /Product/assignVariants': {controller: "Product", action:"assignVariants"},  
   'PATCH /Product/removeVariants': {controller: "Product", action:"removeVariants"},
+  'POST /Product/uploadImages': {controller: "Product", action:"uploadImages"},
+  'PATCH /Product/removeProductImage': {controller: "Product", action: "removeProductImage"},
 
   'POST /Variant': {controller: "Variant", action:"create"},
   'DELETE /Variant/:id': {controller: "Variant", action:"delete"},
   'PUT /Variant': {controller: "Variant", action:"update"},
-  'GET /VariantById/:id': {controller: "Variant", action:"getById"},
-  'GET /VariantsByProduct/:productId': {controller: "Variant", action:"getProductById"},
+  'GET /Variant/getById/:id': {controller: "Variant", action:"getById"},
+  'GET /Variant/getByProductId/:productId': {controller: "Variant", action:"getByProductId"},
+  'POST /Variant/uploadImages': {controller: "Variant", action:"uploadImages"},
+  'PATCH /Variant/removeVariantImage': {controller: "Variant", action: "removeVariantImage"},
 
   'POST /Store': {controller: "Store", action:"create"},
   'DELETE /Store/:id': {controller: "Store", action:"delete"},
@@ -127,4 +130,6 @@ module.exports.routes = {
   'DELETE /Price/:storeid/:productid': {controller: "Price", action:"delete"},
   'PUT /Price': {controller: "Price", action:"update"},
   'GET /Price': {controller: "Price", action:"get"},
+
+  'GET /Test/firebase': { controller: "TestController", action: "initializeFirebase"}
 };

@@ -40,7 +40,7 @@ module.exports = {
         var result = reqdPermissionList.every(val => userPermissions.indexOf(val)>=0);
         return exits.success(result);
       }catch(err){
-        return 'dbError';
+        // throw 'invalidToken';
       }
       return exits.success(false);
     }else{

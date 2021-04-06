@@ -30,9 +30,7 @@ module.exports.security = {
 
   cors: {
     allRoutes: true,
-    allowOrigins: [
-      'http://localhost:4200',
-    ],
+    allowOrigins: '*',
     allowCredentials: false,
     allowRequestMethods:'GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD',
     allowRequestHeaders: 'content-type, Authorization'

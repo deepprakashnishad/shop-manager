@@ -121,7 +121,8 @@ module.exports = {
     });
     if(isAuthorized){
       if(req.query){
-        res.json(await Person.find(req.query).populate("permissions").populate("role"));
+        var result = await Person.find(req.query).populate("permissions").populate("role");
+        res.json(result);
       }else{
         res.json(await Person.find().populate("permissions").populate("role"));
       }
@@ -149,14 +150,18 @@ module.exports = {
     }).intercept('dbError', ()=>{
       return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
     });
+    console.log(isAuthorized);
     if(isAuthorized){
-        res.json(await Person.find({
+      console.log("Hello");
+      var result = await Person.find({
           or: [
             {name: {contains: req.query.strQuery}},
             {mobile: {contains: req.query.strQuery}},
             {email: {contains: req.query.strQuery}},
           ]          
-        }).populate("permissions").populate("role"));
+        }).populate("permissions").populate("role");
+      console.log(result);
+      res.json(result);  
     }else if(req.headers.authorization){
       const payload = await sails.helpers.verifyJwt.with({"token": req.headers.authorization})
       .intercept('invalidToken', ()=>{

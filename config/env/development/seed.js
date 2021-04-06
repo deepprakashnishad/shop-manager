@@ -31,6 +31,8 @@ module.exports = {
     },{
         permission: 'UPDATE_PERSON'
     }, {
+        permission: 'SHOP_EDITOR'
+    }, {
         permission: 'DELETE_PRODUCT'
     },{
         permission: 'CREATE_PRODUCT'

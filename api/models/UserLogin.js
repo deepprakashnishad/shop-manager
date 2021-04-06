@@ -19,10 +19,14 @@ module.exports = {
     token2:{
         type: "String"
     },
-    userid:{
+    email:{
         type:"String",
-        required: true,
-        unique: true
+        unique: true,
+        isEmail: true
+    },
+    mobile:{
+        type:"string",
+        unique: true,
     },
     person: {
         model: "Person",
@@ -35,6 +39,10 @@ module.exports = {
         minLength: 4,
         allowNull: true
     },
+    issuer_unique_userid: {
+        type: "String",
+        allowNull: true
+    },
   },
   beforeCreate: async function (valuesToSet, proceed) {
         if(valuesToSet.password){
@@ -43,6 +51,12 @@ module.exports = {
                            .update(valuesToSet.password)
                            .digest('hex');
             valuesToSet.password = hash;
+        }
+        console.log(valuesToSet.mobile);
+        console.log(valuesToSet.email.length);
+        if(valuesToSet.mobile.length==0 && valuesToSet.email.length==0){
+            console.log("Could not create user");
+          return null;
         }
         return proceed();
   },
@@ -53,6 +67,9 @@ module.exports = {
                            .update(valuesToSet.password)
                            .digest('hex');
             valuesToSet.password = hash;
+        }
+        if(valuesToSet.mobile == null || valuesToSet.email == null){
+          return null;
         }
         return proceed();
   },

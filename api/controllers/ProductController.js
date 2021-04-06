@@ -26,7 +26,6 @@ module.exports = {
           if(product.taxonomies === undefined){
             product.taxonomies = [];
           }
-          product.attrs.push({"name":"Brand",value:product.brand.sname});
           product.brand = req.body.brand.id;
           product = await Product.create(product).fetch();
           return res.successResponse(product, 201, null, true, "Product created successfully");
@@ -61,7 +60,9 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        req.body.brand = req.body.brand.id;
+        if(req.body.brand && req.body.brand.id){
+          req.body.brand = req.body.brand.id;
+        }
         let product = await Product.updateOne({id: req.body.id}, req.body);
 
         return res.successResponse(product, 200, null, true, "Product updated successfully");
@@ -180,7 +181,7 @@ module.exports = {
   },
 
   getProductById: async function(req, res){
-    var product = await Product.findOne({id: req.params.id});
+    var product = await Product.findOne({id: req.params.id}).populate("brand");
     return res.successResponse(product, 200, null, true, `${product.name} has been found`);
   },
 
@@ -275,6 +276,36 @@ module.exports = {
       }
     }else{
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");      
+    }
+  },
+
+  updateProductPriceInventory:  async function (req, res) {
+    const isAuthorized = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_PRODUCT"})
+    .intercept('tokenExpired', ()=>{
+      return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
+    })
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
+    });
+    if(isAuthorized){
+      try{
+        req.body.brand = req.body.brand.id;
+        let product = await Product.updateOne({id: req.body.id}, req.body);
+        return res.successResponse(product, 200, null, true, "Product updated successfully");
+      }catch(err){
+        switch(err){
+          case 'UsageError': return res.badRequest(err);
+            break;
+          default: {
+            throw err;
+          }
+        }
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
     }
   }
 };

@@ -52,6 +52,11 @@ module.exports.routes = {
   'PUT /Permission': {controller: "Permission", action:"update"},
   'GET /Permission': {controller: "Permission", action:"get"},
 
+  'POST /Banner': {controller: "Banner", action:"create"},
+  'DELETE /Banner/:id': {controller: "Banner", action:"delete"},
+  'PUT /Banner': {controller: "Banner", action:"update"},
+  'GET /Banner': {controller: "Banner", action:"get"},
+
   'POST /Person': {controller: "Person", action:"create"},
   'DELETE /Person/:id': {controller: "Person", action:"delete"},
   'PUT /Person': {controller: "Person", action:"update"},  

@@ -11,13 +11,21 @@ module.exports = {
 
   attributes: {
     id: {type: "string", unique: true, columnName: '_id'},
-    store:{model: "Store",required: true},
     product: {model: "product",required: true},
-    price_detail: {type: "json", required: true},
-    variants:{type: "json"}
+    primaryStockDetail: {type: "json", required: true},
+    altStockDetails: {type: "json"},
+    variantStockDetails:{type: "json"}
   },
 
 };
+
+/*
+  {
+    id: prodid_qty
+    
+  }
+*/
+
 
 /*{
   price_detail:{
@@ -60,7 +68,10 @@ We want to be able to vary the price per variant (e.g. gold color is more expens
 
 Fields of interest:
 
-    _id: the id is built in a specific way. It is the concatenation of the item information and store information. The item information is either the item id or the variant id (SKU). The store information is either the store group id or the store id.
+    _id: the id is built in a specific way. 
+    It is the concatenation of the item information and store information.
+    The item information is either the item id or the variant id (SKU). 
+    The store information is either the store group id or the store id.
     price: the regular price
     sale: sales information, optional
 

@@ -19,6 +19,11 @@ module.exports = {
     sattrs: {type: "json"},
     variants: {type: "json"},
     desc: {type: "json"},
+    costPrice: {type: "number"},
+    sellPrice: {type: "number"},
+    qty: {type: "number"},
+    discount: {type: "json"},
+    tax: {type: "number"},
     variations: {collection:"Variant", via: "product"},
     status: {type: "string", defaultsTo:"Active"}
   },

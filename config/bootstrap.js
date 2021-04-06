@@ -48,7 +48,7 @@ async function createFirstUserLogin(){
   if(await UserLogin.count()==0){
     var person = await Person.findOne({"mobile": "0000000000"});
     if(person){
-      let user = await UserLogin.create({"userid": person.mobile, "password":"admin", "person": person.id}).fetch();
+      let user = await UserLogin.create({"mobile": "0000000000", "password":"admin", "person": person.id}).fetch();
       sails.log.debug("User seed successfully planted. Following are details: ");
       sails.log.debug("Userid: "+person.mobile);
       sails.log.debug("Person: "+person.id);

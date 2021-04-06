@@ -33,7 +33,7 @@ module.exports = {
                 .intercept('invalidToken', ()=>'invalidToken')
                 .intercept('tokenExpired', ()=>'tokenExpired');
       try{
-        var user = await Person.findOne({id: payload.id}).populate("permissions");
+        var user = await Person.findOne({id: payload.uid}).populate("permissions");
         let reqdPermissionList = inputs.permission.split(",");
         reqdPermissionList = reqdPermissionList.map(val => val.trim());
         let userPermissions = user.permissions.map(val => val.permission);

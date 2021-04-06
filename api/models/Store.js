@@ -8,7 +8,6 @@
 module.exports = {
 
   attributes: {
-  	storeId:{type: "string"},
     title: {type: "string", required:true},
     address:{model: "Address"},
     location:{type: "json"},

@@ -19,15 +19,66 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let price = req.body;
-        price.id = `${price.store}_${price.product}`;  
-        if(price.variants.length>0 && (price.price_detail == undefined || price.price_detail == null)){
-          price.price_detail=price.variants[0].price_detail;
-        }
-        
-        price = await Price.create(req.body).fetch();
+        var price = await Price.findOne({id: req.body.productId});
+        if(price){
+          var isFound = false;
+          if(req.body.storeId === undefined 
+            || req.body.stockData.storeId===undefined){
+            return res.successResponse({"success":false, msg: "Store id is missing"}, 400, null, true, "Store id is missing");
+          }
+          if(price.primaryStockDetail.id === req.body.stockData.id){
+            price.primaryStockDetail = req.body.stockData;
+          }
+          if(req.body.stockData.id.substring(0,4)==="PROD"){
+            for (var i = 0; i < price.altStockDetails.length; i++) {
+              if(price.altStockDetails[i].id === req.body.stockData.id){
+                price.altStockDetails[i] = req.body.stockData;
+                isFound = true;
+              }
 
-        return res.successResponse(price, 201, null, true, "Price created successfully");
+              if(price.primaryStockDetail.price > req.body.stockData.price){
+                price.primaryStockDetail = req.body.stockData;
+              }
+            }
+
+            if(!isFound){
+              price.altStockDetails.push(req.body.stockData);
+            }
+          }else{
+            if(price.variantStockDetails){
+              for (var i = 0; i < price.variantStockDetails.length; i++) {
+                if(price.variantStockDetails[i].id === req.body.stockData.id){
+                  price.variantStockDetails[i] = req.body.stockData;
+                  isFound = true;
+                }
+              }
+              if(!isFound){
+                price.variantStockDetails.push(req.body.stockData);
+              }
+            }else{
+              price.variantStockDetails = [req.body.stockData];
+            }
+
+          }          
+
+          price = await Price.updateOne({id: req.body.productId}, price);
+          return res.successResponse(price, 200, null, true, "Price updated successfully");
+        }else{
+          //Create a new price document
+          price ={};
+          price.id = req.body.productId;
+          price.product = req.body.productId;
+          price.primaryStockDetail = req.body.stockData;
+          if(req.body.stockData.id.substring(0,4)==="PROD"){
+            price.altStockDetails = [req.body.stockData];
+            price.variantStockDetails = [];
+          }else{
+            price.variantStockDetails = [req.body.stockData];
+          }
+
+          price = await Price.create(price).fetch();
+          return res.successResponse(price, 201, null, true, "Price created successfully");
+        }
       }catch(err){
         switch(err.code){
           case 'UsageError': return res.badRequest(err);
@@ -120,10 +171,11 @@ module.exports = {
    * `ClassroomSyllabusController.get()`
    */
   get: async function (req, res) {
+    var prices;
     if(req.query){
-    var prices = await Price.find(req.query);       
+      prices = await Price.findOne({product: req.query.product});
     }else{
-      var prices = await Price.find();      
+      prices = await Price.find();      
     }
     return res.successResponse(prices, 200, null, true, '${prices.size()} prices are found.');
   }

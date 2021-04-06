@@ -21,5 +21,16 @@ module.exports.custom = {
   // …
   baseurl: 'http://localhost:1337',
 
-  firebaseAdmin:{}
+  FIREBASE_CREDENTIAL: {
+    "type": "service_account",
+    "project_id": "fir-erp-944d6",
+    "private_key_id": "***REMOVED***",
+    "private_key": "***REMOVED***",
+    "client_email": "firebase-adminsdk-burcu@fir-erp-944d6.iam.gserviceaccount.com",
+    "client_id": "106893142998045827566",
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+    "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-burcu%40fir-erp-944d6.iam.gserviceaccount.com"
+  }
 };

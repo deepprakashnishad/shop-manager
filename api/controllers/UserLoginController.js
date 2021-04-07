@@ -131,19 +131,14 @@ module.exports = {
         var username = creds[0];
         var password = creds[1];
       }
-      try{
-        var users = await UserLogin.find({
-           or: [
-             {'mobile': username.replace(/[- )(]/g,'')},
-             {'email': username},
-           ],
-           'loginType': "Portal"
-          }
-        ).populate("person");
-
-      }catch{
-        console.log(e);
-      }
+      var users = await UserLogin.find({
+         or: [
+           {'mobile': username.replace(/[- )(]/g,'')},
+           {'email': username},
+         ],
+         'loginType': "Portal"
+        }
+      ).populate("person");
       console.log(users);
       if(users.length ==0){
          return res.errResponse({"msg": "User not found"}, 404, null, false, "User not found");

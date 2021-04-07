@@ -251,11 +251,8 @@ module.exports = {
         var oldPassword = creds[0];
         var newPassword = creds[1];
       }
-      try{
-        var user = await UserLogin.findOne({'person': req.body.id});
-      }catch{
-        console.log(e);
-      }
+      var user = await UserLogin.findOne({'person': req.body.id});
+      
       const crypto = require('crypto');
       const hashedOldPassword = crypto.createHmac('sha256', sails.config.models.dataEncryptionKeys.passHashKey)
                      .update(oldPassword)
@@ -394,19 +391,14 @@ module.exports = {
         var username = creds[0];
         var idToken = creds[1];
       }
-      try{
-        var users = await UserLogin.find({
-           or: [
-             {'mobile': username.replace(/[- )(]/g,'')},
-             {'email': username},
-           ],
-           'loginType': "Portal"
-          }
-        ).populate("person");
-
-      }catch(e){
-        console.log(e);
-      }
+      var users = await UserLogin.find({
+         or: [
+           {'mobile': username.replace(/[- )(]/g,'')},
+           {'email': username},
+         ],
+         'loginType': "Portal"
+        }
+      ).populate("person");
       var user = users[0];
       var result = await sails.helpers.verifyIdToken.with({token: idToken});
 
@@ -532,12 +524,7 @@ module.exports = {
           person.token = await sails.helpers.jwt.with({payload: {uid: person.id}});        
           person.fbToken = await sails.helpers.firebaseTokenGenerator(person.id, {role: person.role.name})
           person.success = true;
-          try{
-            return res.successResponse(person, 200, null, true, "User logged in successfully");
-          }catch(e){
-            console.log(e)
-            return res.serverError();
-          } 
+          return res.successResponse(person, 200, null, true, "User logged in successfully");
         }else{
           var data = {firstname:req.body.firstname, lastname:req.body.lastname, 
             email: req.body.email, mobile: profile['id']};
@@ -623,4 +610,3 @@ module.exports = {
     }    
   }
 };
-

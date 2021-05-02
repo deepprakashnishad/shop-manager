@@ -17,10 +17,17 @@ module.exports = {
       err.code = "invalidToken";
       err.msg = "Permission denied";
     });
-    if(payload && payload.id == req.body.person){    
+    if(payload && payload.uid){    
       try{    
-        	let address = await Address.create(req.body).fetch();
-        	return res.successResponse(address, 201, null, true, "Address created successfully");
+        var address = req.body;
+        var forType = "Person";
+        if(forType==="Person"){
+          address['forId'] = payload.uid;
+        }else{
+          return res.successResponse({msg: "Bad Request"}, 400, null, true, "Bad request");  
+        }
+      	address = await Address.create(address).fetch();
+      	return res.successResponse({"address": address, success: true}, 201, null, true, "Address created successfully");
       }catch(err){
         switch(err.code){
           case 'UsageError': return res.badRequest(err);
@@ -50,8 +57,8 @@ module.exports = {
 
     if(payload && payload.id == req.body.person){
       try{
-        let address = await Address.update({id: req.body.id}, req.body).fetch();
-        return res.successResponse(address, 200, null, true, "Address updated successfully");
+        let address = await Address.updateOne({id: req.body.id}, req.body);
+        return res.successResponse({"address": address, success: true}, 200, null, true, "Address updated successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -99,6 +106,7 @@ module.exports = {
 
   get: async function (req, res) {
     var err={};
+
     payload = await sails.helpers.verifyJwt.with({token: req.headers.authorization})
     .tolerate('tokenExpired', ()=>{
       err.code = "tokenExpired";
@@ -108,9 +116,19 @@ module.exports = {
       err.code = "invalidToken";
       err.msg = "Permission denied";
     });
+    if(payload){
+      var forId = payload.uid;
+      var forType = "Person";
+      console.log(req);
+      if(req.params.forType){
+        forType = req.params.forType;
+      }
 
-    var addresses = await Address.find({person: payload.id});     
-    return res.successResponse(addresses, 200, null, true, `${addresses.length} addresses are found.`);
+      var addresses = await Address.find({"forId": forId, "forType": forType});     
+      return res.successResponse(addresses, 200, null, true, `${addresses.length} addresses are found.`);
+    }else{
+      return res.successResponse([], 403, null, true, "Permission denied");
+    }
   }
 
 };

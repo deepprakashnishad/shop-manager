@@ -33,6 +33,18 @@ module.exports.routes = {
   *                                                                          *
   ***************************************************************************/
 
+  '/getPrivacyPolicy':{controller: "StaticPage", action:"getPrivacyPolicy"},
+  '/getTnC':{controller: "StaticPage", action:"getTnC"},
+  '/submitFeedback': {controller: "StaticPage", action: "submitFeedback"},
+  'POST /StaticPage/createStaticPage': {controller: "StaticPage", action: "createStaticPage"},
+  'PUT /StaticPage/updateStaticPage': {controller: "StaticPage", action: "updateStaticPage"},
+  'DELETE /StaticPage/deleteStaticPage/:id': {controller: "StaticPage", action: "deleteStaticPage"},
+  'GET /StaticPage/getPages/:id?': {controller: "StaticPage", action: "getStaticPages"},
+
+  'POST /deleteFBData': {controller: "StaticPage", action: "deleteFacebookData"},
+  'POST /logger': {controller: "StaticPage", action: "logger"},
+  'POST /testSender': {controller: "StaticPage", action: "testSender"},
+
   'POST /UserLogin': {controller: "UserLogin", action:"signup"},
   'DELETE /UserLogin/:personId': {controller: "UserLogin", action:"delete"},
   'PUT /UserLogin': {controller: "UserLogin", action:"update"},
@@ -69,7 +81,7 @@ module.exports.routes = {
   'POST /Address': {controller: "Address", action:"create"},
   'DELETE /Address/:id': {controller: "Address", action:"delete"},
   'PUT /Address': {controller: "Address", action:"update"},
-  'GET /Address': {controller: "Address", action:"get"},
+  'GET /Address/:forType': {controller: "Address", action:"get"},
 
   'POST /Brand': {controller: "Brand", action:"create"},
   'DELETE /Brand/:id': {controller: "Brand", action:"delete"},
@@ -81,6 +93,11 @@ module.exports.routes = {
   'DELETE /Facet/:id': {controller: "Facet", action:"delete"},
   'PUT /Facet': {controller: "Facet", action:"update"},
   'GET /Facet': {controller: "Facet", action:"get"},
+
+  'POST /rating': {controller: "Rating", action:"create"},
+  'DELETE /rating/:id': {controller: "Rating", action:"delete"},
+  'PUT /rating': {controller: "Rating", action:"update"},
+  'GET /rating': {controller: "Rating", action:"get"},
 
   'POST /Category': {controller: "Category", action:"create"},
   'DELETE /Category/:id': {controller: "Category", action:"delete"},
@@ -102,6 +119,10 @@ module.exports.routes = {
   'PUT /CategoryTree': {controller: "CategoryTree", action:"update"},
   'GET /CategoryTree': {controller: "CategoryTree", action:"get"},
   'GET /CategoryTree/fetchCategoryTree': {controller: "CategoryTree", action:"fetchCategoryTree"},
+
+  'PUT /Cart': {controller: "Cart", action:"update"},
+  'GET /Cart': {controller: "Cart", action:"get"},
+  'PUT /Cart/syncCart': {controller: "Cart", action:"syncCart"},
 
   'POST /Product': {controller: "Product", action:"create"},
   'DELETE /Product/:id': {controller: "Product", action:"delete"},

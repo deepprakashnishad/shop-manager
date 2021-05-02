@@ -63,6 +63,7 @@ module.exports = {
         if(req.body.brand && req.body.brand.id){
           req.body.brand = req.body.brand.id;
         }
+        console.log(req.body.id);
         let product = await Product.updateOne({id: req.body.id}, req.body);
 
         return res.successResponse(product, 200, null, true, "Product updated successfully");
@@ -173,15 +174,17 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-    var products = await Product.find(req.query);       
+    var products = await Product.find(req.query).populate("brand");       
     }else{
-      var products = await Product.find();      
+      var products = await Product.find().populate("brand");      
     }
     return res.successResponse(products, 200, null, true, '${products.size()} products are found.');
   },
 
   getProductById: async function(req, res){
     var product = await Product.findOne({id: req.params.id}).populate("brand");
+    var ratings = await Rating.find({recipientId: req.params.id, recipientType: "product"});
+    product['ratings'] = ratings;
     return res.successResponse(product, 200, null, true, `${product.name} has been found`);
   },
 

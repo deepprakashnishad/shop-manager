@@ -9,31 +9,30 @@ module.exports = {
 
   attributes: {
 
-    recipientName:{
+    name:{
+        type: "String",
+        required: true,
+        maxLength: 100
+    },
+    line1:{
         type: "String",
         required: true,
         maxLength: 50
     },
-    addressLine1:{
-        type: "String",
-        required: true,
-        maxLength: 50
-    },
-    addressLine2:{
+    line2:{
         type: "String",
         maxLength: 50
     },
-    colony:{
+    area:{
         type: "String",
         maxLength: 100
     },
-    streetName:{
-        type: "String",
-        maxLength: 50
-    },
-    contact:{
-        type: "json",
+    mob1:{
+        type: "string",
         required: true
+    },
+    mob2:{
+        type: "string",
     },
     pincode:{
         type: "String",
@@ -41,16 +40,9 @@ module.exports = {
         minLength: 4,
         required: true
     },
-    areaname:{
-        type: "String",
-        required: true
-    },
     city:{
         type: "String",
         required: true
-    },
-    district:{
-        type: "String"
     },
     state: {
         type: "String",
@@ -60,9 +52,17 @@ module.exports = {
         type: "String",
         defaultsTo: "India"
     },
-    location:{type: "json"},
-
-    person: { model: "Person"}
+    type: {
+        type: "String",
+        defaultsTo: "Home"
+    },
+    forType: {
+        type: "String",
+        defaultsTo: "Person"  
+    },
+    forId: {
+        type: "String", 
+    }
   },
 
 };

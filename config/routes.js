@@ -48,6 +48,7 @@ module.exports.routes = {
   'POST /UserLogin': {controller: "UserLogin", action:"signup"},
   'DELETE /UserLogin/:personId': {controller: "UserLogin", action:"delete"},
   'PUT /UserLogin': {controller: "UserLogin", action:"update"},
+  'PUT /UserLogin/resetUserPasswordByAdmin': {controller: "UserLogin", action:"resetUserPasswordByAdmin"},
   'POST /UserLogin/login': {
       controller: "UserLogin", 
       action:"login"

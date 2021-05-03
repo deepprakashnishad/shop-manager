@@ -8,7 +8,8 @@
 module.exports = {
 
   attributes: {
-    url: {type: "string", required:true},
+    url: {type: "string"},
+    name: {type: "string"},
     uploadPath: {type: "string", required:true},
     link: {type: "string"},
     index: {type: "string"},

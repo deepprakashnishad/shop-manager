@@ -68,7 +68,8 @@ module.exports = {
                            .digest('hex');
             valuesToSet.password = hash;
         }
-        if(valuesToSet.mobile == null || valuesToSet.email == null){
+        if((valuesToSet.hasOwnProperty("mobile") && valuesToSet.mobile == null) || 
+            (valuesToSet.hasOwnProperty("email") && valuesToSet.email == null)){
           return null;
         }
         return proceed();

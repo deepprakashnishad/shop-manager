@@ -43,11 +43,7 @@ module.exports = {
       person = await Person.create({firstname:req.body.firstname, lastname:req.body.lastname, 
       mobile: mobile, email: req.body.email})
       .intercept('E_UNIQUE', (err)=> {
-        if(req.body.role=="COOK"){
-          return res.successResponse({code: "mobileAlreadyInUse"}, 400, null, false, "Number already registered");
-        }else{
-          return res.successResponse({code: "emailAlreadyInUse"}, 400, null, false, "Email already registered");
-        }
+        return res.successResponse({code: "duplicate"}, 400, null, false, "Email or mobile already in use");
       })
       .intercept('UsageError', (err)=>{return new Error("err.message")}).fetch();
       if(person){
@@ -257,22 +253,58 @@ module.exports = {
       const hashedOldPassword = crypto.createHmac('sha256', sails.config.models.dataEncryptionKeys.passHashKey)
                      .update(oldPassword)
                      .digest('hex');
-      if (user && user.password==hashedOldPassword) {
+      if (user && user.password===hashedOldPassword) {
         var person = await Person.find({
           or: [
              {'mobile': user.email.replace(/[- )(]/g,'')},
              {'email': user.email},
            ]
         });
-        await mailer.sendPasswordUpdatedMail({name: person[0].name, email: person[0].email, subject: "Password updated successfully"});
         var user = await UserLogin.updateOne({'person': req.body.id}, {password: newPassword});
         res.successResponse(user, 200, "Password updated");
+        await mailer.sendPasswordUpdatedMail({name: person[0].name, email: person[0].email, subject: "Password updated successfully"});
       } else {
         return res.errResponse({"msg": "Invalid credentials"}, 403, null, false, "Invalid credentials");
       }
     }catch(e){
       console.log(e);
       return res.serverError({"msg": "Internal server error"});
+    }
+  },
+
+  resetUserPasswordByAdmin: async function (req, res) {
+    const isAuthorized = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_PERSON"})
+    .intercept('tokenExpired', ()=>{
+      return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
+    })
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
+    });
+    if(isAuthorized){
+      try{
+        console.log(req.body);
+        var user = await UserLogin.updateOne({person: req.body.personId, loginType: "Portal"}).set({password: req.body.password});       
+        console.log(user);
+        if(user){
+          return res.successResponse(user, 200, null, true, 'Password updated successfully.');
+        }else{
+          return res.successResponse(null, 400, null, true, 'Failed to update password.');
+        }
+      }catch(err){
+        console.log(err);
+        switch(err){
+          case 'UsageError': return res.badRequest(err);
+            break;
+          default: {
+            return res.serverError(err);
+          }
+        }
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
     }
   },
 

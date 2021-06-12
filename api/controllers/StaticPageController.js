@@ -110,11 +110,12 @@ module.exports = {
   }, 
 
   getStaticPages: async function (req, res) {
-    console.log(req.params);
     if(req.params.id!==undefined && req.params.id!==null){
-      var pages = await Page.findOne({where: {'id': req.params.id}});
-      console.log(pages);
-      return res.successResponse(pages, 200, null, true, "Page retrieved successfully");
+      var page = await Page.findOne({where: {'id': req.params.id}});
+      if(page===undefined){
+        return res.successResponse({"msg": "Page not found"}, 400, null, true, "Page retrieved successfully");  
+      }
+      return res.successResponse(page, 200, null, true, "Page retrieved successfully");
     }else{
       var pages = await Page.find({select: ['id', 'title', 'routeName']});
       return res.successResponse(pages, 200, null, true, `Pages retrieved successfully`);
@@ -235,6 +236,10 @@ module.exports = {
       }
       return data;
     }
+  },
+
+  paytmCallback: async function(req, res){
+    console.log(req);
   }
 };
 

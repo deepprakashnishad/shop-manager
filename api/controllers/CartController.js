@@ -120,7 +120,6 @@ module.exports = {
 
         for (var i = itemsToUpdate.length - 1; i >= 0; i--) {
           var item = itemsToUpdate[i];
-          console.log(item);
           operations.push({
             updateOne: {
               "filter": {"_id": item['_id']},
@@ -131,7 +130,6 @@ module.exports = {
         if(operations.length>0){
           var db = Cart.getDatastore().manager;
           var result = await db.collection(Cart.tableName).bulkWrite(operations);
-          console.log(result);
         }
 
         var cart = await Cart.find({id: {startsWith: payload.uid}}).populate("product");

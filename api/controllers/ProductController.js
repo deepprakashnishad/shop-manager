@@ -188,6 +188,17 @@ module.exports = {
     return res.successResponse(product, 200, null, true, `${product.name} has been found`);
   },
 
+  getByIds: async function(req, res){
+    ids = req.query.productIds.split(",");
+    var products = await Product.find().where({id: ids});
+    return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);
+  },
+
+  getByFilter: async function(req, res){
+    var products = await Product.find(req.query);
+    return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);
+  },  
+
   uploadImages: async function (req, res) {
     var reqProduct = JSON.parse(req.body.data);
     const isAuthorized = await sails.helpers.authorizeUser.with(

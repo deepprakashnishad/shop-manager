@@ -52,8 +52,6 @@ module.exports = {
                            .digest('hex');
             valuesToSet.password = hash;
         }
-        console.log(valuesToSet.mobile);
-        console.log(valuesToSet.email.length);
         if(valuesToSet.mobile.length==0 && valuesToSet.email.length==0){
             console.log("Could not create user");
           return null;

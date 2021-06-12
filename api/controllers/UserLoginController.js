@@ -127,7 +127,7 @@ module.exports = {
         var username = creds[0];
         var password = creds[1];
       }
-      var users = await UserLogin.find({
+      var user = await UserLogin.findOne({
          or: [
            {'mobile': username.replace(/[- )(]/g,'')},
            {'email': username},
@@ -135,11 +135,10 @@ module.exports = {
          'loginType': "Portal"
         }
       ).populate("person");
-      console.log(users);
-      if(users.length ==0){
+      console.log(user);
+      if(!user){
          return res.errResponse({"msg": "User not found"}, 404, null, false, "User not found");
       }
-      var user = users[0];
       const crypto = require('crypto');
       const hashedSentPassword = crypto.createHmac('sha256', sails.config.models.dataEncryptionKeys.passHashKey)
                      .update(password)

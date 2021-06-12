@@ -1,0 +1,42 @@
+/**
+ * AddressController
+ *
+ * @description :: Server-side actions for handling incoming requests.
+ * @help        :: See https://sailsjs.com/docs/concepts/actions
+ */
+
+module.exports = {
+	verifyPayment: async function (req, res) {
+    const crypto = require('crypto');
+    const hash = crypto.createHmac('sha256', sails.config.custom.RAZORPAY.keySecret)
+                   .update(`${req.body.razorpay_order_id}|${req.body.razorpay_payment_id}`)
+                   .digest('hex');
+    if(hash === req.body.razorpay_signature){
+
+      const axios = require('axios');
+      var paymentResult = await axios.post(sails.config.custom.RAZORPAY.url.capture.replace(":payment_id", req.body.razorpay_payment_id), {
+        amount: req.body.amount*100,
+        currency: req.body.currency
+      }, {
+        auth: {
+          username: sails.config.custom.RAZORPAY.keyId,
+          password: sails.config.custom.RAZORPAY.keySecret
+        },
+        headers: {"content-type": "application/json"}
+      });
+      var payment = await Payment.updateOne({
+        "id": req.body.payment_id
+      }).set({
+        transactionId: req.body.razorpay_payment_id,
+        status: paymentResult.data.status
+      });
+      // var order = await Order.updateOne({"id": req.body.order_id}).set({status: "In Progress"});
+      // await Order.addToCollection(req.body.order_id, 'paymentDetails').members([payment['id']]);
+
+      res.successResponse({msg: "Payment successfully processed"}, 200, null, true, "Payment successfull");
+    }else{
+      return res.successResponse({msg: "Signature mismatch. Try again later"}, 400, null, true, "Bad request");  
+    }
+  },
+};
+

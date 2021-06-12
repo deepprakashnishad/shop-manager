@@ -118,13 +118,13 @@ module.exports = {
     });
     if(payload){
       var forId = payload.uid;
-      var forType = "Person";
-      console.log(req);
-      if(req.params.forType){
-        forType = req.params.forType;
+      console.log(req.params.forType);
+      if(req.params.forType==="self_pick"){
+        var addresses = await Address.find({"forType": "self_pick"});      
+        console.log(addresses);
+      }else{
+        var addresses = await Address.find({"forId": forId, "forType": "Person"});     
       }
-
-      var addresses = await Address.find({"forId": forId, "forType": forType});     
       return res.successResponse(addresses, 200, null, true, `${addresses.length} addresses are found.`);
     }else{
       return res.successResponse([], 403, null, true, "Permission denied");

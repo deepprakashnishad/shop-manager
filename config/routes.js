@@ -40,6 +40,11 @@ module.exports.routes = {
   'PUT /StaticPage/updateStaticPage': {controller: "StaticPage", action: "updateStaticPage"},
   'DELETE /StaticPage/deleteStaticPage/:id': {controller: "StaticPage", action: "deleteStaticPage"},
   'GET /StaticPage/getPages/:id?': {controller: "StaticPage", action: "getStaticPages"},
+  'GET /StaticPage/getPages': {controller: "StaticPage", action: "paytmCallback"},
+
+  'POST /payment/verifyRazorpayPayment': {controller: "payment/Razorpay", action: "verifyPayment"},
+  // 'POST /payment/retryPayment': {controller: "payment/Payment", action: "retryPayment"},
+  'GET /payment/checkPayment': {controller: "payment/Payment", action:"checkPayment"},
 
   'POST /deleteFBData': {controller: "StaticPage", action: "deleteFacebookData"},
   'POST /logger': {controller: "StaticPage", action: "logger"},
@@ -70,6 +75,12 @@ module.exports.routes = {
   'PUT /Banner': {controller: "Banner", action:"update"},
   'GET /Banner': {controller: "Banner", action:"get"},
 
+  'POST /Section': {controller: "shoppin/Section", action:"create"},
+  'DELETE /Section/:id': {controller: "shoppin/Section", action:"delete"},
+  'PUT /Section': {controller: "shoppin/Section", action:"update"},
+  'PUT /Section/updateProductIds': {controller: "shoppin/Section", action:"updateProductIds"},
+  'GET /Section': {controller: "shoppin/Section", action:"get"},
+
   'POST /Person': {controller: "Person", action:"create"},
   'DELETE /Person/:id': {controller: "Person", action:"delete"},
   'PUT /Person': {controller: "Person", action:"update"},  
@@ -78,6 +89,12 @@ module.exports.routes = {
   'PATCH /Person/assignPermission': {controller: "Person", action:"assignPermissionToPerson"},  
   'PATCH /Person/removePermission': {controller: "Person", action:"removePermissionFromPerson"}, 
   'PATCH /Person/updatePermissionCollection': {controller: "Person", action:"updatePermissions"}, 
+
+  'POST /Order': {controller: "shoppin/Order", action:"create"},
+  'GET /Order': {controller: "shoppin/Order", action:"get"},
+  'GET /Order/list': {controller: "shoppin/Order", action:"list"},
+  'GET /Order/detail': {controller: "shoppin/Order", action:"getOrderDetail"},  
+  'PUT /Order/updateStatus': {controller: "shoppin/Order", action:"updateStatus"},  
 
   'POST /Address': {controller: "Address", action:"create"},
   'DELETE /Address/:id': {controller: "Address", action:"delete"},
@@ -130,6 +147,8 @@ module.exports.routes = {
   'PUT /Product': {controller: "Product", action:"update"},
   'GET /Product': {controller: "Product", action:"get"},
   'GET /Product/:id': {controller: "Product", action:"getProductById"},
+  'GET /Product/getByIds': {controller: "Product", action:"getByIds"},
+  'GET /Product/getByFilter': {controller: "Product", action:"getByFilter"},
   'PATCH /Product/assignVariants': {controller: "Product", action:"assignVariants"},  
   'PATCH /Product/removeVariants': {controller: "Product", action:"removeVariants"},
   'POST /Product/uploadImages': {controller: "Product", action:"uploadImages"},

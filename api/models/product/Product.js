@@ -6,10 +6,11 @@
  */
 
 module.exports = {
+    schema: true,
 
   attributes: {
     name: {type: "string", required: true},
-    lname: {type: "string", required: true},
+    lname: {type: "string"},
     taxonomies:{type: "json", required: true},
     brand: {model: "Brand"},
     assets: {type: "json"},
@@ -22,10 +23,11 @@ module.exports = {
     costPrice: {type: "number"},
     sellPrice: {type: "number"},
     qty: {type: "number"},
+    maxAlwdQty: {type: "number", defaultsTo: 99},
     discount: {type: "json"},
     tax: {type: "number"},
     variations: {collection:"Variant", via: "product"},
-    status: {type: "string", defaultsTo:"Active"}
+    status: {type: "string", defaultsTo:"Inactive"}
   },
 
 };

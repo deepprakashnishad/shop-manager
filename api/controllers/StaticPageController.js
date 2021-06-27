@@ -24,6 +24,21 @@ module.exports = {
       if (isAuthorized) {
         var page = await Page.create(req.body).intercept('E_UNIQUE', 'duplicate').fetch();
         if(page){
+          //Log to activity log table
+          sails.helpers.activityLogger.with({
+              token: req.headers.authorization,
+              entityAffected: Page.tableName,
+              actionType: 'CREATE',
+              newValue: page
+            }).tolerate(()=>{
+              console.log("Failed to log activity");
+            }).then((result)=>{
+              if(result){
+                console.log("Activity logged successfully");
+              }else{
+                console.log("Failed to log activity");
+              }
+            });
           return res.successResponse(page, 201, null, true, `Page ${req.body.title} created successfully`);
         }else{
           return res.successResponse({msg: "Failed to create page"}, 400, null, false, "Failed to create page.");
@@ -56,8 +71,25 @@ module.exports = {
       });;
 
       if (isAuthorized) {
+        var oldPage = await Page.findOne({id: req.body.id});
         var page = await Page.updateOne({id: req.body.id}).set(req.body).intercept('E_UNIQUE', 'duplicate');
         if(page){
+          //Log to activity log table
+          sails.helpers.activityLogger.with({
+              token: req.headers.authorization,
+              entityAffected: Page.tableName,
+              actionType: 'UPDATE',
+              newValue: page,
+              oldValue: oldPage
+            }).tolerate(()=>{
+              console.log("Failed to log activity");
+            }).then((result)=>{
+              if(result){
+                console.log("Activity logged successfully");
+              }else{
+                console.log("Failed to log activity");
+              }
+            });
           return res.successResponse(page, 200, null, true, `Page ${req.body.title} updated successfully`);
         }else{
           return res.successResponse({msg: "Failed to create page"}, 400, null, false, "Failed to create page.");
@@ -92,6 +124,21 @@ module.exports = {
       if (isAuthorized) {
         var page = await Page.destroyOne({id: req.params.id}).intercept('E_UNIQUE', 'duplicate');
         if(page){
+          //Log to activity log table
+          sails.helpers.activityLogger.with({
+                token: req.headers.authorization,
+                entityAffected: Page.tableName,
+                actionType: 'DELETE',
+                oldValue: page
+              }).tolerate(()=>{
+                console.log("Failed to log activity");
+              }).then((result)=>{
+                if(result){
+                  console.log("Activity logged successfully");
+                }else{
+                  console.log("Failed to log activity");
+                }
+              });
           return res.successResponse(page, 200, null, true, `Page ${page.title} delete successfully`);
         }else{
           return res.successResponse({msg: "Failed to create page"}, 400, null, false, "Failed to create page.");
@@ -197,6 +244,27 @@ module.exports = {
   	console.log(req.body.msg);
 
   	return res.successResponse({"msg": "Message logged"}, 200, "Message logged");
+  },
+
+  getActivityLog: async function(req, res){
+    var pageSize = 50;
+    var offset = 0;
+    if(req.query.pageSize){
+      pageSize = req.query.pageSize;
+      delete req.query.pageSize;
+    }
+
+    if(req.query.offset){
+      offset = req.query.offset;
+      delete req.query.offset;
+    }
+    var logs = await ActivityLog.find(req.query).populate("person").sort("createdAt DESC").skip(offset).limit(pageSize);
+    return res.successResponse(logs, 200, "Logs retrieved");
+  },
+
+  getActivityLogCount: async function(req, res){
+    var totalRecords = await ActivityLog.count(req.query);
+    return res.successResponse(totalRecords, 200, "Logs retrieved");
   },
 
   deleteFacebookData: async function(req, res){

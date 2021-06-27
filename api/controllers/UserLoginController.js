@@ -135,7 +135,6 @@ module.exports = {
          'loginType': "Portal"
         }
       ).populate("person");
-      console.log(user);
       if(!user){
          return res.errResponse({"msg": "User not found"}, 404, null, false, "User not found");
       }
@@ -210,7 +209,6 @@ module.exports = {
       }
 
       var payload = await sails.helpers.verifyIdToken.with({token: idToken});
-      console.log("payload retrieved");
       var user = await UserLogin.updateOne({
         or: [
            {'mobile': payload.phone_number},
@@ -220,7 +218,6 @@ module.exports = {
       }, {password: newPassword});
       
       if(user){
-        console.log("Password updated, sending response");
         return res.successResponse(user, 200, "Password updated");
       }else{
         return res.successResponse(user, 404, "User not found");
@@ -284,9 +281,7 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        console.log(req.body);
         var user = await UserLogin.updateOne({person: req.body.personId, loginType: "Portal"}).set({password: req.body.password});       
-        console.log(user);
         if(user){
           return res.successResponse(user, 200, null, true, 'Password updated successfully.');
         }else{
@@ -545,10 +540,8 @@ module.exports = {
     
     try{
       if(profile && profile['id']===req.body.issuer_unique_userid){
-        console.log("Attempting FB login");
         var user = await UserLogin.findOne({email: profile['email']});
         if(user && user.loginType != "Facebook"){
-          console.log(`Email already registered with ${user.loginType=="Portal"?"email/password": user.loginType} login`);
           return res.successResponse({code: `Email already exists with ${user.loginType}`}, 404, null, false, `Email already registered with ${user.loginType=="Portal"?"email/password": user.loginType} login. Try another`);
         } else if(user){
           var person = await Person.findOne({email: user.email}).populate("resources").populate("role")

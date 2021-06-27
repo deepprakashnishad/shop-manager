@@ -20,6 +20,21 @@ module.exports = {
     if(isAuthorized){
       try{
           let permission = await Permission.create(req.body).fetch();
+          //Log to activity log table
+          sails.helpers.activityLogger.with({
+              token: req.headers.authorization,
+              entityAffected: Permission.tableName,
+              actionType: 'CREATE',
+              newValue: permission
+            }).tolerate(()=>{
+              console.log("Failed to log activity");
+            }).then((result)=>{
+              if(result){
+                console.log("Activity logged successfully");
+              }else{
+                console.log("Failed to log activity");
+              }
+            });
           return res.successResponse(permission, 201, null, true, "Permission created successfully");
       }catch(err){
         switch(err.code){
@@ -52,7 +67,24 @@ module.exports = {
     });
     if(isAuthorized){
       try{
+        var oldPermission = await Permission.findOne({id: req.body.id});
         let permission = await Permission.update({id: req.body.id}, req.body).fetch();
+        //Log to activity log table
+        sails.helpers.activityLogger.with({
+            token: req.headers.authorization,
+            entityAffected: Permission.tableName,
+            actionType: 'UPDATE',
+            newValue: permission,
+            oldValue: oldPermission
+          }).tolerate(()=>{
+            console.log("Failed to log activity");
+          }).then((result)=>{
+            if(result){
+              console.log("Activity logged successfully");
+            }else{
+              console.log("Failed to log activity");
+            }
+          });
         return res.successResponse(permission, 200, null, true, "Permission updated successfully");
       }catch(err){
         switch(err){
@@ -84,7 +116,22 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let permission = await Permission.destroy({id: req.params.id}).fetch();
+        let permission = await Permission.destroy({id: req.params.id}).fetch();
+        //Log to activity log table
+        sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Permission.tableName,
+          actionType: 'DELETE',
+          oldValue: permission
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
         return res.successResponse(permission, 200, null, true, "Permission deleted successfully");
       }catch(err){
         switch(err){

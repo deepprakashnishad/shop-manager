@@ -19,8 +19,24 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let facet = await Facet.create(req.body).fetch();
-          return res.successResponse(facet, 201, null, true, "Facet created successfully");
+        var data = {};
+
+        if(req.body.title){
+          data['title'] = req.body.title;
+        }
+        if(req.body.valueType){
+          data['valueType'] = req.body.valueType;
+        }
+        if(req.body.values){
+          data['values'] = req.body.values;
+        }else{
+          data['values'] = [];
+        }
+        if(req.body.status){
+          data['status'] = req.body.status;
+        }
+        let facet = await Facet.create(data).fetch();
+        return res.successResponse(facet, 201, null, true, "Facet created successfully");
       }catch(err){
         switch(err.code){
           case 'UsageError': return res.badRequest(err);
@@ -52,7 +68,21 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let facet = await Facet.updateOne({id: req.body.id}, req.body);
+        var data = {};
+
+        if(req.body.title){
+          data['title'] = req.body.title;
+        }
+        if(req.body.valueType){
+          data['valueType'] = req.body.valueType;
+        }
+        if(req.body.values){
+          data['values'] = req.body.values;
+        }
+        if(req.body.status){
+          data['status'] = req.body.status;
+        }
+        let facet = await Facet.updateOne({id: req.body.id}, data);
         return res.successResponse(facet, 200, null, true, "Facet updated successfully");
       }catch(err){
         switch(err){

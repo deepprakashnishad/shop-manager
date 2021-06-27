@@ -18,9 +18,24 @@ module.exports = {
       return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
     });
     if(isAuthorized){
-      try{
-          let category = await Category.create(req.body).fetch();
-          return res.successResponse(category, 201, null, true, "Category created successfully");
+      try{  
+        let category = await Category.create(req.body).fetch();
+        //Log to activity log table
+        sails.helpers.activityLogger.with({
+            token: req.headers.authorization,
+            entityAffected: Category.tableName,
+            actionType: 'CREATE',
+            newValue: category
+          }).tolerate(()=>{
+            console.log("Failed to log activity");
+          }).then((result)=>{
+            if(result){
+              console.log("Activity logged successfully");
+            }else{
+              console.log("Failed to log activity");
+            }
+          });
+        return res.successResponse(category, 201, null, true, "Category created successfully");
       }catch(err){
         switch(err.code){
           case 'UsageError': return res.badRequest(err);
@@ -53,12 +68,30 @@ module.exports = {
     if(isAuthorized){
       try{
         let category = req.body;
+        var oldCategory = await Category.findOne({id: category.id});
         category.childrens = category.childrens.map((children) => children.id);
         category.parents = category.parents.map((parent) => parent.id);
         category.primaryFacets = category.primaryFacets.map((facet) => facet.id);
         category.secondaryFacets = category.secondaryFacets.map((facet) => facet.id);
         category.filterFacets = category.filterFacets.map((facet) => facet.id);
         category = await Category.updateOne({id: category.id}, category);
+
+        //Log to activity log table
+        sails.helpers.activityLogger.with({
+            token: req.headers.authorization,
+            entityAffected: Category.tableName,
+            actionType: 'UPDATE',
+            newValue: category,
+            oldValue: oldCategory
+          }).tolerate(()=>{
+            console.log("Failed to log activity");
+          }).then((result)=>{
+            if(result){
+              console.log("Activity logged successfully");
+            }else{
+              console.log("Failed to log activity");
+            }
+          });
         return res.successResponse(category, 200, null, true, "Category updated successfully");
       }catch(err){
         switch(err){
@@ -90,7 +123,22 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let category = await Category.destroyOne({id: req.params.id});
+        let category = await Category.destroyOne({id: req.params.id});
+        //Log to activity log table
+        sails.helpers.activityLogger.with({
+              token: req.headers.authorization,
+              entityAffected: Category.tableName,
+              actionType: 'DELETE',
+              oldValue: category
+            }).tolerate(()=>{
+              console.log("Failed to log activity");
+            }).then((result)=>{
+              if(result){
+                console.log("Activity logged successfully");
+              }else{
+                console.log("Failed to log activity");
+              }
+            });
         return res.successResponse(category, 200, null, true, "Category deleted successfully");
       }catch(err){
         switch(err){
@@ -111,21 +159,16 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-    var categorys = await Category.find(req.query)
-        .populate("primaryFacets")
-        .populate("secondaryFacets")
-        .populate("filterFacets")
-        .populate("parents")
-        .populate("childrens");       
+      var categories = await Category.find(req.query);      
     }else{
-      var categorys = await Category.find()
+      var categories = await Category.find()
       .populate("primaryFacets")
       .populate("secondaryFacets")
       .populate("filterFacets")
       .populate("parents")
       .populate("childrens");     
     }
-    return res.successResponse(categorys, 200, null, true, '${categorys.size()} categorys are found.');
+    return res.successResponse(categories, 200, null, true, '${categories.size()} categories are found.');
   },
 
   fetchCategoryTree: async function(req, res){
@@ -393,6 +436,48 @@ module.exports = {
     }else{
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
     }
+  },
+
+  getSearchOptions: async function(req, res){
+    var resultSize = 10;
+    if(req.query.resultSize){
+      resultSize = req.query.resultSize;
+    }
+    if(req.query.searchStr===undefined){
+      req.query['searchStr'] = "";
+    }
+    var searchResults = [];
+    var collection = Category.getDatastore().manager.collection(Category.tableName);
+    var result = await collection.find({ title: { $regex: `^${req.query.searchStr}.*`, $options: 'i'} });
+    var categories = await result.toArray();
+    searchResults = categories.map(category => {return {displayName: category.title, type: "category"}});
+
+    if(searchResults.length < resultSize){
+      var collection = Brand.getDatastore().manager.collection(Brand.tableName);
+      var result = await collection.find({ $or: [
+          {sname: { $regex: `^${req.query.searchStr}.*`, $options: 'i'}},
+          {lname: { $regex: `^${req.query.searchStr}.*`, $options: 'i'}}
+        ]  
+      });
+      var brands = await result.toArray();
+      brands.forEach(brand => {
+        searchResults.push({displayName: brand.lname, type: "brand"});
+      });
+    }
+
+    if(searchResults.length < resultSize){
+      var collection = Product.getDatastore().manager.collection(Product.tableName);
+      var result = await collection.find({ $or: [
+          {name: { $regex: `^${req.query.searchStr}.*`, $options: 'i'}},
+          {lname: { $regex: `^${req.query.searchStr}.*`, $options: 'i'}}
+        ]  
+      });
+      var products = await result.toArray();
+      products.forEach(product => {
+        searchResults.push({displayName: product.name, type: "product"});
+      });
+    }
+    return res.successResponse(searchResults, 200, null, true, "Results retrieved successfully");
   }
 };
 

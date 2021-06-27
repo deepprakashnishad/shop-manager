@@ -10,6 +10,7 @@ module.exports = {
   attributes: {
 
     title:{type: "string", required:true, unique: true},
+    imgs: {type: "json"},
     count:{type: "number", defaultsTo:0},
     parents: { collection: "Category", via: "childrens"},
     childrens:{ collection:"Category", via: "parents" },

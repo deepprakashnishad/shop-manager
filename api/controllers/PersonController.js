@@ -253,8 +253,26 @@ module.exports = {
       return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
     });
     if(isAuthorized){
+      var oldPerson = await Person.findOne({id: req.body.personid});
       await Person.addToCollection(req.body.personid, "permissions").members(req.body.permissions);
       var person = await Person.findOne({id: req.body.personid}).populate("permissions");
+
+      //Log to activity log table
+      sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Person.tableName,
+          actionType: 'UPDATE',
+          newValue: person,
+          oldValue: oldPerson
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
       return res.successResponse(person, 200, null, true, "Role assigned successResponse");      
     }else{
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied"); 
@@ -297,8 +315,25 @@ module.exports = {
       for(let i=0; i< req.body.permissions.length;i++){
         permissionIds.push(req.body.permissions[i].id);
       }
+      var oldPerson = await Person.findOne({id: req.body.personid});
       await Person.replaceCollection(req.body.id, "permissions").members(permissionIds);
       var person = await Person.findOne({id: req.body.id}).populate("permissions").populate("role");
+      //Log to activity log table
+      sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Person.tableName,
+          actionType: 'UPDATE',
+          newValue: person,
+          oldValue: oldPerson
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
       return res.successResponse(person, 200, null, true, "Person updated successfully");
     }else{
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");

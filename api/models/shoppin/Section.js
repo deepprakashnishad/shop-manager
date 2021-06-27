@@ -1,7 +1,7 @@
 module.exports = {
 	attributes: {
 	    title: {type: "string", required: true},
-	    image: {type: "string"},
+	    imgs: {type: "ref"},
 	    text: {type: "string", required: true},
 	    type: {type: "string", defaultsTo: "BestSellers"},
 	    backgroundColor: {type: "string", defaultsTo: "#ffffff"},

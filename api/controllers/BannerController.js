@@ -21,7 +21,43 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let banner = await Banner.create(req.body).fetch();
+          var bannerData = {};
+          if(req.body.url){
+            bannerData['url'] = req.body.url;
+          }
+          if(req.body.name){
+            bannerData['name'] = req.body.name;
+          }
+          if(req.body.uploadPath){
+            bannerData['uploadPath'] = req.body.uploadPath;
+          }
+          if(req.body.link){
+            bannerData['link'] = req.body.link;
+          }
+          if(req.body.index){
+            bannerData['index'] = req.body.index;
+          }
+          if(req.body.bannerType){
+            bannerData['bannerType'] = req.body.bannerType;
+          }
+          if(req.body.bannerText){
+            bannerData['bannerText'] = req.body.bannerText;
+          }
+          let banner = await Banner.create(bannerData).fetch();
+          sails.helpers.activityLogger.with({
+            token: req.headers.authorization,
+            entityAffected: Banner.tableName,
+            actionType: 'CREATE',
+            newValue: banner
+          }).tolerate(()=>{
+            console.log("Failed to log activity");
+          }).then((result)=>{
+            if(result){
+              console.log("Activity logged successfully");
+            }else{
+              console.log("Failed to log activity");
+            }
+          });
           return res.successResponse(banner, 201, null, true, "Banner created successfully");
       }catch(err){
         switch(err.code){
@@ -54,7 +90,47 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let banner = await Banner.updateOne({id: req.body.id}, req.body);
+        var bannerData = {};
+        if(req.body.url){
+          bannerData['url'] = req.body.url;
+        }
+        if(req.body.name){
+          bannerData['name'] = req.body.name;
+        }
+        if(req.body.uploadPath){
+          bannerData['uploadPath'] = req.body.uploadPath;
+        }
+        if(req.body.link){
+          bannerData['link'] = req.body.link;
+        }
+        if(req.body.index){
+          bannerData['index'] = req.body.index;
+        }
+        if(req.body.bannerType){
+          bannerData['bannerType'] = req.body.bannerType;
+        }
+        if(req.body.bannerText){
+          bannerData['bannerText'] = req.body.bannerText;
+        }
+        let oldBanner = await Banner.findOne({id: req.body.id});
+        let banner = await Banner.updateOne({id: req.body.id}, bannerData);
+
+        sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Banner.tableName,
+          actionType: 'UPDATE',
+          oldValue: oldBanner,
+          newValue: banner
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
+
         return res.successResponse(banner, 200, null, true, "Banner updated successfully");
       }catch(err){
         switch(err){
@@ -86,7 +162,21 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let banner = await Banner.destroyOne({id: req.params.id});
+        let banner = await Banner.destroyOne({id: req.params.id});
+        sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Banner.tableName,
+          actionType: 'DELETE',
+          oldValue: banner
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
         return res.successResponse(banner, 200, null, true, "Banner deleted successfully");
       }catch(err){
         switch(err){

@@ -28,6 +28,22 @@ module.exports = {
           }
           product.brand = req.body.brand.id;
           product = await Product.create(product).fetch();
+
+          sails.helpers.activityLogger.with({
+            token: req.headers.authorization,
+            entityAffected: Product.tableName,
+            actionType: 'CREATE',
+            newValue: product
+          }).tolerate(()=>{
+            console.log("Failed to log activity");
+          }).then((result)=>{
+            if(result){
+              console.log("Activity logged successfully");
+            }else{
+              console.log("Failed to log activity");
+            }
+          });
+
           return res.successResponse(product, 201, null, true, "Product created successfully");
       }catch(err){
         switch(err.code){
@@ -63,8 +79,29 @@ module.exports = {
         if(req.body.brand && req.body.brand.id){
           req.body.brand = req.body.brand.id;
         }
-        console.log(req.body.id);
+        try{
+          delete req.body.msg;
+          delete req.body.createdAt;
+          delete req.body.updatedAt;
+        }catch(ex){}
+        let oldProduct = await Product.findOne({id: req.body.id});
         let product = await Product.updateOne({id: req.body.id}, req.body);
+
+        sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Product.tableName,
+          actionType: 'UPDATE',
+          oldValue: oldProduct,
+          newValue: product
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
 
         return res.successResponse(product, 200, null, true, "Product updated successfully");
       }catch(err){
@@ -153,7 +190,23 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let product = await Product.destroyOne({id: req.params.id});
+        let product = await Product.destroyOne({id: req.params.id});
+
+        sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Product.tableName,
+          actionType: 'DELETE',
+          oldValue: product
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
+
         return res.successResponse(product, 202, null, true, "Product deleted successfully");
       }catch(err){
         switch(err){
@@ -188,16 +241,53 @@ module.exports = {
     return res.successResponse(product, 200, null, true, `${product.name} has been found`);
   },
 
-  getByIds: async function(req, res){
-    ids = req.query.productIds.split(",");
-    var products = await Product.find().where({id: ids});
-    return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);
-  },
-
   getByFilter: async function(req, res){
-    var products = await Product.find(req.query);
+    var searchFilter={};
+    if(req.query.productIds){
+      searchFilter['id'] = req.query.productIds.split(",");
+    }
+
+    else if(req.query.searchType && req.query.searchType==="STRING_SEARCH"){
+      if(req.query.type && req.query.text){
+        if(req.query.type === "category"){
+          searchFilter['taxonomies'] = {contains: req.query.text}
+        }else if(req.query.type === "brand"){
+          var brand = await Brand.findOne({where: {or: [{lname: req.query.text}, {sname: req.query.text}]}});
+          var products = await Product.find({brand: brand.id}).populate("brand");
+          return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);      
+        }else{
+          var products = await Product.find({where: {or: [{lname: req.query.text}, {name: req.query.text}]}}).populate("brand");
+          return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);      
+        }
+      }else{
+        return res.successResponse({code:"MissingParameters"}, 400, null, false, "Search type and text are required."); 
+      }
+    }
+
+    else if(req.query.taxonomy){
+      searchFilter['taxonomies'] = {contains: req.query.taxonomy};
+    }
+    var products = await Product.find(searchFilter).populate("brand");
     return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);
   },  
+
+  getProductByCategoryId: async function (req, res) {
+    var categoryNode = await CategoryTreeNode.findOne({category: req.query.categoryId}).populate('childrens').populate("category");
+    var results = {};
+    for(var child of categoryNode.childrens){
+      if(child.ancestors){
+        var products = await Product.find({"taxonomies": {contains: child.ancestors}}).populate("brand");
+        if(products && products.length>0){
+          results[child.ancestors] = products;
+        }
+      }
+    }
+    var products = await Product.find({"taxonomies": {contains: categoryNode.title}}).populate("brand");
+    if(products && products.length>0){
+      results[child.ancestors] = products;
+    }
+    return res.successResponse(results, 200, null, true, "Cooks fetched successfully");
+  },
 
   uploadImages: async function (req, res) {
     var reqProduct = JSON.parse(req.body.data);
@@ -217,7 +307,6 @@ module.exports = {
       
         let filename = file.stream.filename.replace(/ /g,'_');
         var path = `images/products/${reqProduct.id}`;
-        // var path = require('path').resolve(sails.config.paths.public, `/images/products/${reqProduct.id}`);
         req.file('product_image').upload({
           dirname: `${sails.config.paths.public}/${path}`,
           saveAs:filename,
@@ -307,7 +396,29 @@ module.exports = {
     if(isAuthorized){
       try{
         req.body.brand = req.body.brand.id;
+        let oldProduct = await Product.findOne({id: req.body.id});
         let product = await Product.updateOne({id: req.body.id}, req.body);
+        try{
+          delete req.body.msg;
+          delete req.body.createdAt;
+          delete req.body.updatedAt;
+        }catch(ex){}
+        sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Product.tableName,
+          actionType: 'UPDATE',
+          oldValue: oldProduct,
+          newValue: product
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
+
         return res.successResponse(product, 200, null, true, "Product updated successfully");
       }catch(err){
         switch(err){

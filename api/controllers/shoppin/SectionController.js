@@ -5,7 +5,7 @@
  * @help        :: See https://sailsjs.com/docs/concepts/actions
  */
 
- const fs = require('fs');
+const fs = require('fs');
 
 module.exports = {
 
@@ -28,6 +28,22 @@ module.exports = {
 	    		if(!section){
 	    			res.successResponse({success: false, "msg": "Failed to create section"}, 400, null, false, "Failed to create section");
 	    		}else{
+
+	    			//Log to activity log table
+	    			sails.helpers.activityLogger.with({
+			          token: req.headers.authorization,
+			          entityAffected: Section.tableName,
+			          actionType: 'CREATE',
+			          newValue: section
+			        }).tolerate(()=>{
+			          console.log("Failed to log activity");
+			        }).then((result)=>{
+			          if(result){
+			            console.log("Activity logged successfully");
+			          }else{
+			            console.log("Failed to log activity");
+			          }
+			        });
 	    			return res.successResponse(section, 201, null, true, "Section created successfully");
 	    		}	    		
 	    	}catch(err){
@@ -53,10 +69,27 @@ module.exports = {
 	      });;
 	    if(isAuthorized){
 	      try{
+	      		var oldSection = await Section.findOne({id: req.body.id});
           		var result = await Section.update({id: req.body.id}).set(req.body).fetch();
 	          	if(!result){
     				res.successResponse({success: false, "msg": "Failed to update section"}, 400, null, false, "Failed to update section");
 	    		}else{
+	    			//Log to activity log table
+	    			sails.helpers.activityLogger.with({
+			          token: req.headers.authorization,
+			          entityAffected: Section.tableName,
+			          actionType: 'UPDATE',
+			          newValue: result,
+			          oldValue: oldSection
+			        }).tolerate(()=>{
+			          console.log("Failed to log activity");
+			        }).then((result)=>{
+			          if(result){
+			            console.log("Activity logged successfully");
+			          }else{
+			            console.log("Failed to log activity");
+			          }
+			        });
 	    			return res.successResponse(result, 200, null, true, "Section updated successfully");
 	    		}	    		
 	      }catch(err){
@@ -80,9 +113,46 @@ module.exports = {
 	},
 
 	updateProductIds: async function (req, res) {
-      var section = await Section.updateOne({id: req.body.sectionId}).set({productIds: req.body.productIds});
-      return res.successResponse(section, 200, null, true, "Section updated successfully");
+		var oldSection = await Section.findOne({id: req.body.sectionId});
+	    var section = await Section.updateOne({id: req.body.sectionId}).set({productIds: req.body.productIds});
+	    //Log to activity log table
+		sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Section.tableName,
+          actionType: 'UPDATE',
+          newValue: section,
+          oldValue: oldSection
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
+	    return res.successResponse(section, 200, null, true, "Section updated successfully");
 	},
+
+	delete: async function(req, res){
+		var section = await Section.destroyOne({id: req.body.sectionId});
+	    //Log to activity log table
+		sails.helpers.activityLogger.with({
+          token: req.headers.authorization,
+          entityAffected: Section.tableName,
+          actionType: 'DELETE',
+          oldValue: section
+        }).tolerate(()=>{
+          console.log("Failed to log activity");
+        }).then((result)=>{
+          if(result){
+            console.log("Activity logged successfully");
+          }else{
+            console.log("Failed to log activity");
+          }
+        });
+	    return res.successResponse(section, 200, null, true, "Section updated successfully");
+	}
 };
 
 

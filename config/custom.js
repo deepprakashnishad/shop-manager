@@ -20,6 +20,7 @@ module.exports.custom = {
   // stripeSecret: '***REMOVED***',
   // …
   baseurl: 'http://localhost:1337',
+  enableActivityLog: true,
 
   FIREBASE_CREDENTIAL: {
     "type": "service_account",

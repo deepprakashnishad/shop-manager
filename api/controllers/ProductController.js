@@ -284,7 +284,11 @@ module.exports = {
     }
     var products = await Product.find({"taxonomies": {contains: categoryNode.title}}).populate("brand");
     if(products && products.length>0){
-      results[child.ancestors] = products;
+      if(categoryNode.ancestors){
+        results[categoryNode.ancestors] = products;
+      }else{
+        results[categoryNode.title] = products;
+      }
     }
     return res.successResponse(results, 200, null, true, "Cooks fetched successfully");
   },

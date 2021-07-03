@@ -68,8 +68,8 @@ module.exports = {
       var categoryNode = categoryNodes[0];
     }
     var results = {};
-    if(categoryNode?.childrens){
-      for(var child of categoryNode?.childrens){
+    if(categoryNode && categoryNode.childrens){
+      for(var child of categoryNode.childrens){
         if(child.ancestors){
           var products = await Product.find({"taxonomies": {contains: child.ancestors}, "status": "Active"}).populate("brand");
           if(products && products.length>0){

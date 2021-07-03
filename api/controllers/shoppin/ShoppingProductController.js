@@ -61,9 +61,11 @@ module.exports = {
   },  
 
   getProductByCategoryId: async function (req, res) {
-    var categoryNode = await CategoryTreeNode.findOne({category: req.query.categoryId}).populate('childrens').populate("category");
-    if(categoryNode===undefined){
-      categoryNode = await Category.findOne({id: req.query.categoryId});
+    var categoryNodes = await CategoryTreeNode.find({category: req.query.categoryId}).populate('childrens').populate("category");
+    if(categoryNodes.length===0){
+      var categoryNode = await Category.findOne({id: req.query.categoryId});
+    }else{
+      var categoryNode = categoryNodes[0];
     }
     var results = {};
     if(categoryNode?.childrens){
@@ -76,12 +78,14 @@ module.exports = {
         }
       }
     }
-    var products = await Product.find({"taxonomies": {contains: categoryNode.title}, "status": "Active"}).populate("brand");
-    if(products && products.length>0){
-      if(categoryNode.ancestors){
-        results[categoryNode.ancestors] = products;
-      }else{
-        results[categoryNode.title] = products;
+    if(categoryNode && categoryNode.title){
+      var products = await Product.find({"taxonomies": {contains: categoryNode.title}, "status": "Active"}).populate("brand");
+      if(products && products.length>0){
+        if(categoryNode.ancestors){
+          results[categoryNode.ancestors] = products;
+        }else{
+          results[categoryNode.title] = products;
+        }
       }
     }
     return res.successResponse(results, 200, null, true, results.length>0?"Products fetched successfully":"No products found");

@@ -69,11 +69,11 @@ module.exports = {
       try{
         let category = req.body;
         var oldCategory = await Category.findOne({id: category.id});
-        category.childrens = category.childrens.map((children) => children.id);
-        category.parents = category.parents.map((parent) => parent.id);
-        category.primaryFacets = category.primaryFacets.map((facet) => facet.id);
-        category.secondaryFacets = category.secondaryFacets.map((facet) => facet.id);
-        category.filterFacets = category.filterFacets.map((facet) => facet.id);
+        category.childrens = category.childrens?.map((children) => children.id);
+        category.parents = category.parents?.map((parent) => parent.id);
+        category.primaryFacets = category.primaryFacets?.map((facet) => facet.id);
+        category.secondaryFacets = category.secondaryFacets?.map((facet) => facet.id);
+        category.filterFacets = category.filterFacets?.map((facet) => facet.id);
         category = await Category.updateOne({id: category.id}, category);
 
         //Log to activity log table
@@ -159,7 +159,7 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-      var categories = await Category.find(req.query);      
+      var categories = await Category.find(req.query).sort("title ASC");      
     }else{
       var categories = await Category.find()
       .populate("primaryFacets")

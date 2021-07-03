@@ -35,30 +35,31 @@ module.exports = {
         {"mobile": req.body.mobile.replace(/[- )(]/g,'')},
         {"email": req.body.email},
       ]});
+      console.log(persons);
+      console.log(users);
       if(users.length > 0 || persons.length > 0){
         return res.successResponse({code: "Duplicate user"}, 400, null, false, "Email or mobile already registered");
       }
       var mobile = req.body.mobile.replace(/[- )(]/g,'');      
 
-      person = await Person.create({firstname:req.body.firstname, lastname:req.body.lastname, 
-      mobile: mobile, email: req.body.email})
+      person = await Person.create({name:req.body.name, mobile: mobile, email: req.body.email})
       .intercept('E_UNIQUE', (err)=> {
         return res.successResponse({code: "duplicate"}, 400, null, false, "Email or mobile already in use");
       })
       .intercept('UsageError', (err)=>{return new Error("err.message")}).fetch();
       if(person){
         var role = "GUEST"
-        var role = await Role.findOne({name: role}).populate("resources");
+        var role = await Role.findOne({name: role}).populate("permissions");
         await Person.update({id: person.id}, {role: role.id});
 
-        var resourceIds = [];
-        for (var i = 0; i <role.resources.length; i++) {
-          resourceIds[i] = role.resources[i].id;
+        var permissionIds = [];
+        for (var i = 0; i <role.permissions.length; i++) {
+          permissionIds[i] = role.permissions[i].id;
         }
-        await Person.addToCollection(person.id, "resources").members(resourceIds);
-        person = await Person.findOne({id: person.id}).populate("resources").populate("role");
+        await Person.addToCollection(person.id, "permissions").members(permissionIds);
+        person = await Person.findOne({id: person.id}).populate("permissions").populate("role");
         user = await UserLogin.create({loginType: "Portal", 
-        email: email, mobile: mobile, person: person.id, password: password })
+        email: req.body.email, mobile: mobile, person: person.id, password: password })
         .intercept('E_UNIQUE', async ()=> {
           await Person.destroyOne({id:person.id});
           return {"code":"usernameAlreadyInUse", "msg": "Username already taken"}

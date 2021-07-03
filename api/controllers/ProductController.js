@@ -290,7 +290,7 @@ module.exports = {
         results[categoryNode.title] = products;
       }
     }
-    return res.successResponse(results, 200, null, true, "Cooks fetched successfully");
+    return res.successResponse(results, 200, null, true, results.length>0?"Products fetched successfully":"No products found");
   },
 
   uploadImages: async function (req, res) {

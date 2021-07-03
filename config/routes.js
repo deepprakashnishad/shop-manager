@@ -158,6 +158,12 @@ module.exports.routes = {
   'POST /Product/uploadImages': {controller: "Product", action:"uploadImages"},
   'PATCH /Product/removeProductImage': {controller: "Product", action: "removeProductImage"},
 
+  'GET /Shoppin': {controller: "shoppin/ShoppingProduct", action:"get"},
+  'GET /Shoppin/:id': {controller: "shoppin/ShoppingProduct", action:"getProductById"},
+  'GET /Shoppin/getByIds': {controller: "shoppin/ShoppingProduct", action:"getByIds"},
+  'GET /Shoppin/getByFilter': {controller: "shoppin/ShoppingProduct", action:"getByFilter"},
+  'GET /Shoppin/getProductByCategoryId': {controller: "shoppin/ShoppingProduct", action:"getProductByCategoryId"},
+
   'POST /Variant': {controller: "Variant", action:"create"},
   'DELETE /Variant/:id': {controller: "Variant", action:"delete"},
   'PUT /Variant': {controller: "Variant", action:"update"},

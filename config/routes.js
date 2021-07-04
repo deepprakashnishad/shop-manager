@@ -187,5 +187,7 @@ module.exports.routes = {
   'PUT /Price': {controller: "Price", action:"update"},
   'GET /Price': {controller: "Price", action:"get"},
 
+  'POST /delivery': {controller: "shoppin/Delivery", action:"bulkUpload"},
+
   'GET /Test/firebase': { controller: "TestController", action: "initializeFirebase"}
 };

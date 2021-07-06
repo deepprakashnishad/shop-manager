@@ -69,11 +69,21 @@ module.exports = {
       try{
         let category = req.body;
         var oldCategory = await Category.findOne({id: category.id});
-        category.childrens = category.childrens.map((children) => children.id);
-        category.parents = category.parents.map((parent) => parent.id);
-        category.primaryFacets = category.primaryFacets.map((facet) => facet.id);
-        category.secondaryFacets = category.secondaryFacets.map((facet) => facet.id);
-        category.filterFacets = category.filterFacets.map((facet) => facet.id);
+        if(category.childrens){
+          category.childrens = category.childrens.map((children) => children.id);
+        }
+        if(category.parents){
+          category.parents = category.parents.map((parent) => parent.id);
+        }
+        if(category.primaryFacets){
+          category.primaryFacets = category.primaryFacets.map((facet) => facet.id);
+        }
+        if(category.secondaryFacets){
+          category.secondaryFacets = category.secondaryFacets.map((facet) => facet.id);
+        }
+        if(category.filterFacets){
+          category.filterFacets = category.filterFacets.map((facet) => facet.id);
+        }
         category = await Category.updateOne({id: category.id}, category);
 
         //Log to activity log table

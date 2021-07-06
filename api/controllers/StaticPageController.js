@@ -164,8 +164,8 @@ module.exports = {
       }
       return res.successResponse(page, 200, null, true, "Page retrieved successfully");
     }
-    if(req.params.id!==undefined && req.params.id!==null && req.params.id!=="null"){
-      var page = await Page.findOne({where: {'id': req.params.id}});
+    if(req.query.id!==undefined && req.query.id!==null && req.query.id!=="null"){
+      var page = await Page.findOne({where: {'id': req.query.id}});
       if(page===undefined){
         return res.successResponse({"msg": "Page not found"}, 400, null, true, "Page not found");  
       }

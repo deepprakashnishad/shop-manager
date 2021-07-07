@@ -118,7 +118,6 @@ module.exports = {
     });
     if(payload){
       var forId = payload.uid;
-      console.log(req.params.forType);
       if(req.params.forType==="self_pick"){
         var addresses = await Address.find({"forType": "self_pick"});      
         console.log(addresses);

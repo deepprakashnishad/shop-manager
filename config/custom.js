@@ -37,6 +37,9 @@ module.exports.custom = {
 
   ORDER_VALIDITY_TIME: 604800, // 7 days in seconds
 
+  MIN_ORDER_FREE_DELIVERY: 1000,
+  DELIVERY_CHARGE: 150,
+
   PAYTM: {
     merchantId: "PvIEXq67462511961659",
     merchantKey: "***REMOVED***",

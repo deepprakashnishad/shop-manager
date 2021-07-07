@@ -17,15 +17,19 @@ module.exports = {
     line1:{
         type: "String",
         required: true,
-        maxLength: 50
+        maxLength: 150
     },
     line2:{
         type: "String",
-        maxLength: 50
+        maxLength: 150
     },
     area:{
         type: "String",
         maxLength: 100
+    },
+    landmark:{
+        type: "String",
+        maxLength: 150
     },
     mob1:{
         type: "string",

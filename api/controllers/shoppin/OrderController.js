@@ -20,14 +20,23 @@ module.exports = {
 	    			res.successResponse({success: false, "msg": "Cart is empty"}, 400, null, false, "Cart is empty");
 	    		}
 	    		var netCartWorth = await sails.helpers.calculateTotalAmount(cart);
+
+	    		if(netCartWorth['totalAmount'] >= sails.config.custom.MIN_ORDER_FREE_DELIVERY){
+	    			// var totalPayableAmount = netCartWorth['totalAmount'] + sails.config.custom.DELIVERY_CHARGE;
+	    			var deliveryCharge = sails.config.custom.DELIVERY_CHARGE;
+	    		}else{
+					var deliveryCharge = 0;
+	    		}
+
 	    		var status = "New";
 	    		if(req.body.modeOfPayment==="cod"){
 	    			status = "In Progress";
 	    		}
 	    		var order = await Order.create({
 	    			personId: userId, 
-	    			netPrice: netCartWorth['totalAmount'], 
+	    			netPrice: netCartWorth['totalAmount']+deliveryCharge, 
 	    			netSaving: netCartWorth['totalDiscount'],
+	    			"deliveryCharge": deliveryCharge,
 	    			modeOfPayment: req.body.modeOfPayment,
 	    			"status": status
 	    		}).fetch();

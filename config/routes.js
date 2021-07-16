@@ -60,6 +60,8 @@ module.exports.routes = {
       controller: "UserLogin", 
       action:"login"
   },
+  'POST /UserLogin/resetPassword': {controller: "UserLogin", action:"sendResetPasswordCode"},
+  'POST /UserLogin/updatePasswordWithResetCode': {controller: "UserLogin", action:"updatePasswordWithResetCode"},
 
   'POST /Role': {controller: "Role", action:"create"},
   'DELETE /Role/:id': {controller: "Role", action:"delete"},

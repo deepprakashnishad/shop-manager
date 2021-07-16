@@ -9,9 +9,9 @@ module.exports = {
   get: async function (req, res) {
     req.query['status'] = 'Active';
     if(req.query){
-      var products = await Product.find(req.query).populate("brand");       
+      var products = await Product.find(req.query).populate("brand").sort("sortIndex DESC");       
     }else{
-      var products = await Product.find().populate("brand");      
+      var products = await Product.find().populate("brand").sort("sortIndex DESC");      
     }
     return res.successResponse(products, 200, null, true, '${products.size()} products are found.');
   },
@@ -36,7 +36,7 @@ module.exports = {
           searchFilter['taxonomies'] = {contains: req.query.text}
         }else if(req.query.type === "brand"){
           var brand = await Brand.findOne({where: {or: [{lname: req.query.text}, {sname: req.query.text}]}});
-          var products = await Product.find({brand: brand.id, status: 'Active'}).populate("brand");
+          var products = await Product.find({brand: brand.id, status: 'Active'}).populate("brand").sort("sortIndex DESC");
           return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);      
         }else{
           var products = await Product.find({
@@ -44,7 +44,7 @@ module.exports = {
               status: 'Active', 
               or: [{lname: req.query.text}, {name: req.query.text}]
             }
-          }).populate("brand");
+          }).populate("brand").sort("sortIndex DESC");
           return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);      
         }
       }else{
@@ -56,7 +56,7 @@ module.exports = {
       searchFilter['taxonomies'] = {contains: req.query.taxonomy};
     }
     searchFilter['status'] = 'Active';
-    var products = await Product.find(searchFilter).populate("brand");
+    var products = await Product.find(searchFilter).populate("brand").sort("sortIndex DESC");
     return res.successResponse(products, 200, null, true, `Product list retrieved successfully`);
   },  
 
@@ -71,7 +71,7 @@ module.exports = {
     if(categoryNode && categoryNode.childrens){
       for(var child of categoryNode.childrens){
         if(child.ancestors){
-          var products = await Product.find({"taxonomies": {contains: child.ancestors}, "status": "Active"}).populate("brand");
+          var products = await Product.find({"taxonomies": {contains: child.ancestors}, "status": "Active"}).populate("brand").sort("sortIndex DESC");
           if(products && products.length>0){
             results[child.ancestors] = products;
           }
@@ -79,7 +79,7 @@ module.exports = {
       }
     }
     if(categoryNode && categoryNode.title){
-      var products = await Product.find({"taxonomies": {contains: categoryNode.title}, "status": "Active"}).populate("brand");
+      var products = await Product.find({"taxonomies": {contains: categoryNode.title}, "status": "Active"}).populate("brand").sort("sortIndex DESC");
       if(products && products.length>0){
         if(categoryNode.ancestors){
           results[categoryNode.ancestors] = products;

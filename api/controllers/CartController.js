@@ -72,6 +72,7 @@ module.exports = {
     }
 
     if (isAuthorized || payload.uid===cart_id) {
+      //Change query to fetch brand detail along with broduct
       var cart = await Cart.find({id: {startsWith: cart_id}}).populate("product");
       return res.successResponse(cart, 200, null, true, "Person with role ${req.body.role} created successfully");
     } else {

@@ -84,6 +84,7 @@ module.exports = {
           delete req.body.createdAt;
           delete req.body.updatedAt;
         }catch(ex){}
+
         let oldProduct = await Product.findOne({id: req.body.id});
         let product = await Product.updateOne({id: req.body.id}, req.body);
 

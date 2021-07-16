@@ -27,7 +27,8 @@ module.exports = {
     discount: {type: "json"},
     tax: {type: "number"},
     variations: {collection:"Variant", via: "product"},
-    status: {type: "string", defaultsTo:"Inactive"}
+    status: {type: "string", defaultsTo:"Inactive"},
+    sortIndex: {type: "number", defaultsTo: 99},
   },
 
 };

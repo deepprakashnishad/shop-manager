@@ -169,9 +169,9 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-      var categories = await Category.find(req.query).sort("title ASC");      
+      var categories = await Category.find(req.query).sort("sortIndex DESC");      
     }else{
-      var categories = await Category.find()
+      var categories = await Category.find().sort("sortIndex DESC")
       .populate("primaryFacets")
       .populate("secondaryFacets")
       .populate("filterFacets")

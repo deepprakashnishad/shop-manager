@@ -18,7 +18,8 @@ module.exports = {
     primaryFacets:{collection: "Facet"},
     secondaryFacets: {collection: "Facet"},
     filterFacets: {collection: "Facet"},
-    status: {type: "string", defaultsTo: "Active"}
+    status: {type: "string", defaultsTo: "Active"},
+    sortIndex: {type: "number", defaultsTo: 99},
   },
 
 };

@@ -173,6 +173,7 @@ module.exports = {
         return res.successResponse({success: true, msg: "User not found"}, 404, null);
       }
       var user = users[0];
+      console.log(user);
       var result = await ResetCode.find({"username": req.body.username});
       if(result.length == 0){
         code = Math.floor(100000 + Math.random() * 900000);
@@ -186,9 +187,10 @@ module.exports = {
           code = result[0]['code'];
         }
       }
-      await mailer.sendWelcomeMail({"name": `${user.person.firstname} ${user.person.lastname}`, "email": user.email, "code": code});
+      await mailer.sendWelcomeMail({"name": `${user.person.name}`, "email": user.email, "code": code});
       res.successResponse({success: true, msg: "Reset code sent"}, 200, null);
     }catch(e){
+      console.log(e);
       res.successResponse({success: false, msg: "Some error occured"}, 500, null);
     }
   },

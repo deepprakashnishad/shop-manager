@@ -175,11 +175,10 @@ module.exports = {
 	},
 
 	async checkPincodeAvailability(req, res){
-		console.log(req.params);
-		result = await Delivery.find({'pincode': req.params.pincode, 'status': 'Active'});
-		if(result?.length > 0){
-			return res.successResponse(result, 200, null, true, "Pincode available for service");
+		results = await Delivery.find({'pincode': req.params.pincode, 'status': 'Active'});
+		if(results && results.length > 0){
+			return res.successResponse(results, 200, null, true, "Pincode available for service");
 		}
-		return res.successResponse(result, 200, null, false, "Pincode not available for service");
+		return res.successResponse(results, 200, null, false, "Pincode not available for service");
 	}
 };

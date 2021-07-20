@@ -194,3 +194,4 @@ module.exports.routes = {
 
   'GET /Test/firebase': { controller: "TestController", action: "initializeFirebase"}
 };
+//Added to restart server

@@ -190,6 +190,7 @@ module.exports.routes = {
   'GET /Price': {controller: "Price", action:"get"},
 
   'POST /delivery': {controller: "shoppin/Delivery", action:"bulkUpload"},
+  'GET /delivery/checkPincodeAvailability/:pincode': {controller: "shoppin/Delivery", action:"checkPincodeAvailability"},
 
   'GET /Test/firebase': { controller: "TestController", action: "initializeFirebase"}
 };

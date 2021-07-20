@@ -74,6 +74,15 @@ module.exports = {
     if (isAuthorized || payload.uid===cart_id) {
       //Change query to fetch brand detail along with broduct
       var cart = await Cart.find({id: {startsWith: cart_id}}).populate("product");
+      var brandIds = cart.map(ele=>ele.product.brand);
+      var brands = await Brand.find({id: {in: brandIds}});
+      for(var i=0; i < cart.length; i++){
+        cart[i]['product']['brand'] = brands.find((brand, index)=>{
+          if(brand.id === cart[i]['product']['brand']){
+            return brand;
+          }
+        });
+      }
       return res.successResponse(cart, 200, null, true, "Person with role ${req.body.role} created successfully");
     } else {
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");    
@@ -134,6 +143,15 @@ module.exports = {
         }
 
         var cart = await Cart.find({id: {startsWith: payload.uid}}).populate("product");
+        var brandIds = cart.map(ele=>ele.product.brand);
+        var brands = await Brand.find({id: {in: brandIds}});
+        for(var i=0; i < cart.length; i++){
+          cart[i]['product']['brand'] = brands.find((brand, index)=>{
+            if(brand.id === cart[i]['product']['brand']){
+              return brand;
+            }
+          });
+        }
         
         return res.successResponse(cart, 200, null, true, "Cart sync completed");
       }catch(err){

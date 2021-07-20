@@ -230,10 +230,8 @@ module.exports = {
 		    if(req.query.personId && req.query.personId!==payload.personId){
 		      personId = req.query.personId;
 		    }
-		    console.log("reached");
-		    console.log({"personId": personId, "orderId": req.query.orderId});
 		    if (isAuthorized || payload.uid===personId) {
-		      var order = await Order.findOne({"personId": personId, "id": req.query.orderId}).populate("items").populate("fulfillment").populate("paymentDetails");
+		      var order = await Order.findOne({"id": req.query.orderId}).populate("items").populate("fulfillment").populate("paymentDetails");
 		      if(order===undefined){
 		      	return res.successResponse({msg: "Order not found"}, 400, null, false, "Order not found");    
 		      }

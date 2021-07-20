@@ -127,7 +127,7 @@ module.exports = {
 	    }
 	},
   
-  	get: async function (req, res) {
+  get: async function (req, res) {
       var sections = await Section.find(req.query);
       return res.successResponse(sections, 200, null, true, "Sections retrieved successfully");
 	},
@@ -172,5 +172,14 @@ module.exports = {
           }
         });
 	    return res.successResponse(section, 200, null, true, "Section updated successfully");
+	},
+
+	async checkPincodeAvailability(req, res){
+		console.log(req.params);
+		result = await Delivery.find({'pincode': req.params.pincode, 'status': 'Active'});
+		if(result?.length > 0){
+			return res.successResponse(result, 200, null, true, "Pincode available for service");
+		}
+		return res.successResponse(result, 200, null, false, "Pincode not available for service");
 	}
 };

@@ -232,6 +232,23 @@ module.exports = {
 		    }
 		    if (isAuthorized || payload.uid===personId) {
 		      var order = await Order.findOne({"id": req.query.orderId}).populate("items").populate("fulfillment").populate("paymentDetails");
+		      var items = order.items;
+		      if(items[0].brand===null || items[0].brand===undefined){
+		      		var prodIds = items.map(ele=>ele.prodId);
+			      var products = await Product.find(
+			      	{where: {id: {in: prodIds}}, 
+			      	select: ["id", "brand"]}
+		      		).populate("brand");
+			      for(var i=0; i < order.items.length; i++){
+			        order.items[i]['brand'] = products.find((product, index)=>{
+			          if(product.id === order.items[i]['prodId']){
+			            return product;
+			          }
+			        })['brand'];
+			      }
+		      }
+		      
+		      
 		      if(order===undefined){
 		      	return res.successResponse({msg: "Order not found"}, 400, null, false, "Order not found");    
 		      }

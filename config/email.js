@@ -1,4 +1,4 @@
-module.exports.email = {
+/*module.exports.email = {
  service: "Godaddy",
  port: 465,
  auth: {
@@ -9,15 +9,15 @@ module.exports.email = {
  from: "support@thezencooks.com",
  testMode: false,
  ssl: true
-};
-/*module.exports.email = {
+};*/
+module.exports.email = {
  service: "Gmail",
  auth: {
-	user: "cooksonfly@gmail.com", 
-	pass: "zzkwvkcpfxekkyvg"
+	user: "everythingsatvik.foryou@gmail.com", 
+	pass: "bovvgysrajawwgmr"
  },
  templateDir: "api/emailTemplates",
  from: "Zen",
  testMode: false,
  ssl: true
-};*/
+};

@@ -47,6 +47,17 @@ module.exports.custom = {
     hostname: "https://securegw-stage.paytm.in"
   },
 
+    //Deep test mode
+  /*RAZORPAY: {
+    keyId: "***REMOVED***",
+    keySecret: "***REMOVED***",
+    url: {
+      createOrder: "https://api.razorpay.com/v1/orders",
+      capture: "https://api.razorpay.com/v1/payments/:payment_id/capture",
+      fetchPaymentsByOrderId: "https://api.razorpay.com/v1/orders/:order_id/payments"
+    }
+  }*/
+    // Everything satvik test mode
   RAZORPAY: {
     keyId: "***REMOVED***",
     keySecret: "***REMOVED***",

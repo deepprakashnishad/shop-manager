@@ -37,8 +37,8 @@ module.exports.custom = {
 
   ORDER_VALIDITY_TIME: 604800, // 7 days in seconds
 
-  MIN_ORDER_FREE_DELIVERY: 1000,
-  DELIVERY_CHARGE: 150,
+  MIN_ORDER_FREE_DELIVERY: 500,
+  DELIVERY_CHARGE: 100,
 
   PAYTM: {
     merchantId: "PvIEXq67462511961659",
@@ -64,6 +64,7 @@ module.exports.custom = {
     url: {
       createOrder: "https://api.razorpay.com/v1/orders",
       capture: "https://api.razorpay.com/v1/payments/:payment_id/capture",
+      paymentStatus: "https://api.razorpay.com/v1/payments/:payment_id",
       fetchPaymentsByOrderId: "https://api.razorpay.com/v1/orders/:order_id/payments"
     }
   }

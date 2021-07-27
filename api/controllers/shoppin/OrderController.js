@@ -16,13 +16,17 @@ module.exports = {
 	    	try{
 	    		var userId = payload.uid;
 	    		var cart = await Cart.find({id: {startsWith: userId}}).populate("product");
+	    		cart.forEach((ele, index)=>{
+	    			if(ele.product===null){
+	    				cart.splice(index, 1);
+	    			}
+	    		});
 	    		if(cart.length === 0){
 	    			res.successResponse({success: false, "msg": "Cart is empty"}, 400, null, false, "Cart is empty");
 	    		}
 	    		var netCartWorth = await sails.helpers.calculateTotalAmount(cart);
 
-	    		if(netCartWorth['totalAmount'] >= sails.config.custom.MIN_ORDER_FREE_DELIVERY){
-	    			// var totalPayableAmount = netCartWorth['totalAmount'] + sails.config.custom.DELIVERY_CHARGE;
+	    		if(netCartWorth['totalAmount'] < sails.config.custom.MIN_ORDER_FREE_DELIVERY){
 	    			var deliveryCharge = sails.config.custom.DELIVERY_CHARGE;
 	    		}else{
 					var deliveryCharge = 0;
@@ -34,7 +38,7 @@ module.exports = {
 	    		}
 	    		var order = await Order.create({
 	    			personId: userId, 
-	    			netPrice: netCartWorth['totalAmount']+deliveryCharge, 
+	    			netPrice: (netCartWorth['totalAmount']+deliveryCharge), 
 	    			netSaving: netCartWorth['totalDiscount'],
 	    			"deliveryCharge": deliveryCharge,
 	    			modeOfPayment: req.body.modeOfPayment,

@@ -6,7 +6,7 @@ module.exports = {
 
 	attributes: {
 	    id: {type: "string", unique: true, columnName: '_id'},
-	    product: {model: "product",required: true},
+	    product: {model: "product",required: true, allowNull: false},
 	    qty: {type: "number", required: true}
 	},
 

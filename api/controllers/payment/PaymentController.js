@@ -13,7 +13,6 @@ module.exports = {
           },
         });
         var data = response.data;
-        console.log(data);
         for (var i = data.count - 1; i >= 0; i--) {
           var rpayment = data.items[i];
           if(rpayment.status==="authorized"){

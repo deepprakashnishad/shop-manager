@@ -158,11 +158,11 @@ module.exports = {
 
   getStaticPages: async function (req, res) {
     if(req.query.routeName){
-      var page = await Page.findOne({where: {'routeName': req.query.routeName}});
-      if(page===undefined){
+      var pages = await Page.find({where: {'routeName': req.query.routeName}});
+      if(pages===undefined || pages.length===0){
         return res.successResponse({"msg": "Page not found"}, 400, null, true, "Page not found");  
       }
-      return res.successResponse(page, 200, null, true, "Page retrieved successfully");
+      return res.successResponse(pages[0], 200, null, true, "Page retrieved successfully");
     }
     if(req.query.id!==undefined && req.query.id!==null && req.query.id!=="null"){
       var page = await Page.findOne({where: {'id': req.query.id}});

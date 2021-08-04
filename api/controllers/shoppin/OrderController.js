@@ -198,10 +198,12 @@ module.exports = {
 	      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
 	    });
 
+	    console.log(req.query);
 	    if (isAuthorized) {
-    		var statuses = req.query.statuses.split(",");
-    		var limit = req.query.pazeSize;
-    		var offset = req.query.offset;
+			var statuses = req.query.statuses.split(",");
+			var limit = parseInt(req.query.pageSize);
+			var offset = parseInt(req.query.offset);
+			
 	      var orders = await Order.find({
 	      	where: {
 	      		status: { in: statuses}
@@ -209,7 +211,7 @@ module.exports = {
 	      	skip: offset,
 	      	limit: limit,
 	      	sort: 'createdAt DESC'
-	      }).limit(20);
+	      }).limit(limit);
 	      return res.successResponse(orders, 200, null, true, "Order list retrieved successfully");
 	    } else {
 	      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");    

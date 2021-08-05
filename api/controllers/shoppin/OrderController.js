@@ -48,12 +48,18 @@ module.exports = {
 	    		for (var i = cart.length - 1; i >= 0; i--) {
 	    			var item = cart[i];
 	    			orderItems.push({prodId: item.product.id, name: item.product.name, 
-	    				qty: item.qty, sellPrice: item.product.sellPrice, discount: item.product.discount, tax: item.product.tax, "order": order.id});
+	    				qty: item.qty, sellPrice: item.product.sellPrice, discount: item.product.discount, 
+	    				tax: item.product.tax, "order": order.id});
 	    		}
 	    		var items = await OrderItem.createEach(orderItems).fetch();
 	    		if(items.length < orderItems.length){
 	    			console.log("Not all items are inserted");
 	    		}
+	    		try{
+					//Reduce stock quantity against each item
+	    			sails.helpers.updateProductInventory.with({order_items: orderItems}).then(ele=>{});
+	    		}catch(e){console.log(e)}
+	    		
 	    		if(req.body.fulfillmentAddress){
 	    			var fulfillment = req.body.fulfillmentAddress;
 	    			delete fulfillment['id'];
@@ -142,6 +148,13 @@ module.exports = {
 	    if(isAuthorized){
 	      try{
           	var order = await Order.updateOne({id: req.body.id}).set({status: req.body.status});
+          	if(order && order.status==="Cancelled"){
+          		try{
+					//Reduce stock quantity against each item
+					var orderItems = await OrderItem.find({order: order.id});
+	    			sails.helpers.updateProductInventory.with({order_items: orderItems, isIncrement: true}).then(ele=>{});
+	    		}catch(e){console.log(e)}
+          	}
           	return res.successResponse({"order": order, msg: `Status updated successfully to ${order.status}`}, 200, null, true, `Status updated successfully to ${order.status}`);
 	      }catch(err){
 	        switch(err.code){
@@ -198,7 +211,6 @@ module.exports = {
 	      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
 	    });
 
-	    console.log(req.query);
 	    if (isAuthorized) {
 			var statuses = req.query.statuses.split(",");
 			var limit = parseInt(req.query.pageSize);

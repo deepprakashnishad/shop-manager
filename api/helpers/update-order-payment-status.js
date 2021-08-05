@@ -33,18 +33,12 @@ module.exports = {
             totalAmountPaid = totalAmountPaid + payment.amount;
           }
         });
-        console.log(`Order Id - ${inputs.order_id}`);
-        console.log(`Total amount paid - ${totalAmountPaid}`);
-        console.log(`Total Price - ${order.netPrice}`);
-        console.log(order);
         if(totalAmountPaid >= order.netPrice){
-          console.log("I am in");
           var data = {"amountPaid": totalAmountPaid};
           if(order.status==="New"){
             data['status'] = "In Progress"
           }
           var r = await Order.updateOne({id: inputs.order_id}).set(data);
-          console.log(r);
         }else if(totalAmountPaid !== order.amountPaid){
           var r =await Order.updateOne({id: inputs.order_id}).set(data);
         }

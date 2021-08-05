@@ -13,6 +13,8 @@ module.exports = {
           },
         });
         var data = response.data;
+        console.log("Payment details");
+        console.log(data);
         for (var i = data.count - 1; i >= 0; i--) {
           var rpayment = data.items[i];
           if(rpayment.status==="authorized"){
@@ -26,19 +28,22 @@ module.exports = {
               },
               headers: {"content-type": "application/json"}
             });
-
+            console.log(result.data);
             if(result.data.status==="captured"){
               rpayment.status = "captured";
             }
           }
 
-          if(rpayment.status==="captured" || rpayment.status==="failed" || rpayment.status==="refunded"){
+          if(rpayment.status==="authorized" || rpayment.status==="captured" || rpayment.status==="failed" || rpayment.status==="refunded"){
             var payment = await Payment.updateOne({
               "details.razorpay_order_id": rpayment.order_id, 
               "amount": rpayment.amount/100,
               "currency": rpayment.currency,
               "order": order.id
             }).set({status: rpayment.status, transactionId: rpayment.id}).meta({enableExperimentalDeepTargets:true});
+
+            console.log(payment);
+
             order = await Order.findOne({"id": order.id}).populate("items").populate("fulfillment").populate("paymentDetails");
           }
         }

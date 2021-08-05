@@ -22,7 +22,9 @@ module.exports = {
           },
           headers: {"content-type": "application/json"}
         });
-        if("status"==="authorized"){
+
+        paymentResult = paymentResult['data'];
+        if(paymentResult["status"]==="authorized"){
           var paymentResult = await axios.post(
             sails.config.custom.RAZORPAY.url.capture.replace(":payment_id", req.body.razorpay_payment_id), {
             amount: req.body.amount,
@@ -34,6 +36,7 @@ module.exports = {
             },
             headers: {"content-type": "application/json"}
           });
+          paymentResult = paymentResult['data'];
         }
         if(paymentResult["status"]==="captured" || paymentResult["status"]==="authorized"){
           var payment = await Payment.updateOne({

@@ -108,6 +108,7 @@ module.exports = {
 	    			await Order.destroy({id: order.id});
 	    			await OrderItem.destroy({"order": order.id});
 	    		}
+	    		return res.successResponse({msg: "Some error occurred."}, 500, null, true, "Failed to create order");
 	    	}
 	    }else{
 	      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
@@ -248,28 +249,32 @@ module.exports = {
 		    if(req.query.personId && req.query.personId!==payload.personId){
 		      personId = req.query.personId;
 		    }
-		    if (isAuthorized || payload.uid===personId) {
-		      var order = await Order.findOne({"id": req.query.orderId}).populate("items").populate("fulfillment").populate("paymentDetails");
-		      var items = order.items;
-		      if(items[0].brand===null || items[0].brand===undefined){
+		    if (isAuthorized || payload.uid===personId) {	
+	    	  	if(isAuthorized){
+	    	  		var order = await Order.findOne({"id": req.query.orderId}).populate("items").populate("fulfillment").populate("paymentDetails").populate("personId");
+	    	  	}else{
+	    	  		var order = await Order.findOne({"id": req.query.orderId}).populate("items").populate("fulfillment").populate("paymentDetails");
+	    	  	}
+		      	var items = order.items;
+		      	if(items[0].brand===null || items[0].brand===undefined){
 		      		var prodIds = items.map(ele=>ele.prodId);
-			      var products = await Product.find(
+			      	var products = await Product.find(
 			      	{where: {id: {in: prodIds}}, 
 			      	select: ["id", "brand"]}
 		      		).populate("brand");
-			      for(var i=0; i < order.items.length; i++){
-			        order.items[i]['brand'] = products.find((product, index)=>{
-			          if(product.id === order.items[i]['prodId']){
-			            return product;
-			          }
-			        })['brand'];
-			      }
-		      }
+			      	for(var i=0; i < order.items.length; i++){
+				        order.items[i]['brand'] = products.find((product, index)=>{
+				          if(product.id === order.items[i]['prodId']){
+				            return product;
+				          }
+				        })['brand'];
+			    	}
+		      	}
 		      
 		      
-		      if(order===undefined){
-		      	return res.successResponse({msg: "Order not found"}, 400, null, false, "Order not found");    
-		      }
+		      	if(order===undefined){
+		      		return res.successResponse({msg: "Order not found"}, 400, null, false, "Order not found");    
+		      	}
 		      return res.successResponse(order, 200, null, true, "Order retrieved successfully");
 		    } else {
 		      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");    

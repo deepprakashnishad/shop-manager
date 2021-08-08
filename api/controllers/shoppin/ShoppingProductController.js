@@ -18,9 +18,13 @@ module.exports = {
 
   getProductById: async function(req, res){
     var product = await Product.findOne({id: req.params.id, status: 'Active'}).populate("brand");
-    var ratings = await Rating.find({recipientId: req.params.id, recipientType: "product"});
-    product['ratings'] = ratings;
-    return res.successResponse(product, 200, null, true, `${product.name} has been found`);
+    if(product){
+      var ratings = await Rating.find({recipientId: req.params.id, recipientType: "product"});
+      product['ratings'] = ratings;
+      return res.successResponse(product, 200, null, true, `${product.name} has been found`);
+    }else{
+      return res.successResponse({msg: "Product not found", success: false}, 200, null, false, `Product could not be found`);
+    }
   },
 
   getByFilter: async function(req, res){

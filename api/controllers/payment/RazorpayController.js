@@ -53,8 +53,27 @@ module.exports = {
       
       // var order = await Order.updateOne({"id": req.body.order_id}).set({status: "In Progress"});
       // await Order.addToCollection(req.body.order_id, 'paymentDetails').members([payment['id']]);
-
       res.successResponse({msg: "Payment successfully processed", success: true}, 200, null, true, "Payment successfull");
+
+      // Send order confirmation mail
+      var order = await Order.findOne({"id": req.body.order_id}).populate("items")
+      .populate("fulfillment").populate("paymentDetails").populate("personId");
+      var items = order.items;
+        if(items[0].brand===null || items[0].brand===undefined){
+          var prodIds = items.map(ele=>ele.prodId);
+          var products = await Product.find(
+          {where: {id: {in: prodIds}}, 
+          select: ["id", "brand"]}
+          ).populate("brand");
+          for(var i=0; i < order.items.length; i++){
+            order.items[i]['brand'] = products.find((product, index)=>{
+              if(product.id === order.items[i]['prodId']){
+                return product;
+              }
+            })['brand'];
+        }
+      }
+      mailer.sendOrderConfirmationMail(order.personId.email, order);
     }else{
       return res.successResponse({msg: "Signature mismatch. Try again later"}, 400, null, true, "Bad request");  
     }

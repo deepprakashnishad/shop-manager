@@ -14,6 +14,10 @@ module.exports = {
 	        type: "String",
 	        maxLength: 50
 	    },
+	    landmark:{
+	        type: "String",
+	        maxLength: 150
+	    },
 	    area:{
 	        type: "String",
 	        maxLength: 100

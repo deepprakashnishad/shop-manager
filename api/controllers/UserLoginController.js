@@ -187,7 +187,7 @@ module.exports = {
           code = result[0]['code'];
         }
       }
-      await mailer.sendWelcomeMail({"name": `${user.person.name}`, "email": user.email, "code": code});
+      await mailer.sendForgotPassword({"name": `${user.person.name}`, "email": user.email, "code": code});
       res.successResponse({success: true, msg: "Reset code sent"}, 200, null);
     }catch(e){
       console.log(e);

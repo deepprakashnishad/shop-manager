@@ -320,12 +320,17 @@ module.exports = {
         var resetCode = creds[0];
         var newPassword = creds[1];
       }
-      var resetCodeDetail = await ResetCode.findOne({'username': req.body.username});
+      var resetCodeDetail = await ResetCode.find({'username': req.body.username}).limit(1);
+      if(resetCodeDetail.length===0){
+        return res.successResponse({"success": false, "msg": "Invalid verification code"}, 201);  
+      }else{
+        resetCodeDetail = resetCodeDetail[0];
+      }
       if(resetCodeDetail['code'] != resetCode){
-        return res.successResponse({"msg": "Invalid verification code"}, 201);  
+        return res.successResponse({"success": false, "msg": "Invalid verification code"}, 201);  
       }
       if(resetCodeDetail['updatedAt'] + ttl < Date.now()){
-        return res.successResponse({"msg": "Verification code expired"}, 202);
+        return res.successResponse({"success": false, "msg": "Verification code expired"}, 202);
       }
 
       var user = await UserLogin.updateOne({
@@ -345,7 +350,7 @@ module.exports = {
            ]
         });
         await mailer.sendPasswordUpdatedMail({name: person[0].name, email: person[0].email, subject: "Password updated successfully"});
-        return res.successResponse(user, 200, "Password updated");
+        return res.successResponse({"success": true, "msg": "Password updated successfully"}, 200, "Password updated");
       }else{
         return res.successResponse(user, 404, "User not found");
       }

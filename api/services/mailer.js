@@ -7,7 +7,7 @@ module.exports.sendForgotPassword = function(obj) {
  	},
  	{
 		to: obj.email,
-		subject: "Zen - Reset password"
+		subject: "Everything Satvik - Reset password"
  	},
 	function(err) {console.log(err ||"Mail Sent!");}
 	)

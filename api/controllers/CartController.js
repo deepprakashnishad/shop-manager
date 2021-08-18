@@ -85,7 +85,14 @@ module.exports = {
       brandIds = brandIds.filter(ele=>ele!=null);
       var brands = await Brand.find({id: {in: brandIds}});
       for(var i=0; i < cart.length; i++){
-        if(cart[i].product !== null){
+        if(cart[i].product !== null && cart[i].product.qty>0 && cart[i].product.status==='Active'){
+          if(cart[i].product.qty < cart[i].qty || cart[i].product.maxAlwdQty < cart[i].qty){
+            if(cart[i].product.qty > cart[i].product.maxAlwdQty){
+              cart[i].qty = cart[i].product.maxAlwdQty;
+            }else{
+              cart[i].qty = cart[i].product.qty;
+            }
+          }
           cart[i]['product']['brand'] = brands.find((brand, index)=>{
             if(brand.id === cart[i]['product']['brand']){
               return brand;

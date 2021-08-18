@@ -271,7 +271,6 @@ module.exports = {
 			    	}
 		      	}
 		      
-		      
 		      	if(order===undefined){
 		      		return res.successResponse({msg: "Order not found"}, 400, null, false, "Order not found");    
 		      	}

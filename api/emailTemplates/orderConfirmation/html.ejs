@@ -73,8 +73,8 @@ tr:nth-child(even) {
 	<% for(var i=0; i < items.length; i++) { %>
 		<tr>
 			<td><%= i+1 %></td>
-			<td><%= items[i].name %></td>
-			<td><%= items[i].brand.lname %></td>
+			<td><% items[i].name %></td>
+			<td><% items[i].brand.lname %></td>
 			<% 
 				var sellingPrice = items[i].sellPrice;
 				if(items[i].discount?.length>0){ 
@@ -82,8 +82,8 @@ tr:nth-child(even) {
 				}
 			%>
 			<td><%= sellingPrice %></td>
-			<td><%= items[i].qty %></td>
-			<td><%= items[i].qty*sellingPrice %></td>
+			<td><% items[i].qty %></td>
+			<td><% items[i].qty*sellingPrice %></td>
 		</tr>
 		<% totalItemPrice = totalItemPrice + items[i].qty*sellingPrice %>
 	<% } %>

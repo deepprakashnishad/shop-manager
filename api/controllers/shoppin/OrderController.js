@@ -270,7 +270,7 @@ module.exports = {
 				        })['brand'];
 			    	}
 		      	}
-				mailer.sendOrderConfirmationMail(order.personId.email, order);      				
+				// mailer.sendOrderConfirmationMail(order.personId.email, order);      				
 		      	if(order===undefined){
 		      		return res.successResponse({msg: "Order not found"}, 400, null, false, "Order not found");    
 		      	}

@@ -48,7 +48,14 @@ tr:nth-child(even) {
 </center>
 
 <h3 class="left">Your order will be sent to</h3>
-
+<div><%=address.name%></div>
+<div><%=address.line1%></div>
+<div><%=address.line2%></div>
+<div><%=address.area%></div>
+<div>Near <%=address.landmark%></div>
+<div><%=address.city%></div>
+<div><%=address.state%> - <%=address.pincode%></div>
+<div>Contact - <%=address.mob1%></div>
 
 <h3>Order Summary</h3>
 <div>Order Id: <%=orderId%></div>
@@ -66,8 +73,19 @@ tr:nth-child(even) {
 	<% for(var i=0; i < items.length; i++) { %>
 		<tr>
 			<td><%= i+1 %></td>
-						
+			<td><%= items[i].name %></td>
+			<td><%= items[i].brand.lname %></td>
+			<% 
+				var sellingPrice = items[i].sellPrice;
+				if(items[i].discount?.length>0){ 
+					sellingPrice = items[i]?.discount[0]?.salePrice;
+				}
+			%>
+			<td><%= sellingPrice %></td>
+			<td><%= items[i].qty %></td>
+			<td><%= items[i].qty*sellingPrice %></td>
 		</tr>
+		<% totalItemPrice = totalItemPrice + items[i].qty*sellingPrice %>
 	<% } %>
 	<tr>
 		<td></td>

@@ -3,7 +3,7 @@ module.exports.email = {
  service: "Gmail",
  auth: {
 	user: "everythingsatvik.foryou@gmail.com", 
-	pass: "bovvgysrajawwgmr"
+	pass: "sildmsyqgoonosao"
  },
  templateDir: "api/emailTemplates",
  from: "EverythingSatvik",

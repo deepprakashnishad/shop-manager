@@ -49,8 +49,8 @@ module.exports.datastores = {
     *                                                                          *
     ***************************************************************************/
     adapter: 'sails-mongo',
-    // url: 'mongodb://mERP1:***REMOVED***@mstore-shard-00-00.dybwa.mongodb.net:27017,mstore-shard-00-01.dybwa.mongodb.net:27017,mstore-shard-00-02.dybwa.mongodb.net:27017/test?ssl=true&replicaSet=atlas-3c8z8z-shard-0&authSource=admin&retryWrites=true&w=majority'
-    url: 'mongodb://localhost:27017/myshop'
+    url: 'mongodb://mERP1:***REMOVED***@mstore-shard-00-00.dybwa.mongodb.net:27017,mstore-shard-00-01.dybwa.mongodb.net:27017,mstore-shard-00-02.dybwa.mongodb.net:27017/test?ssl=true&replicaSet=atlas-3c8z8z-shard-0&authSource=admin&retryWrites=true&w=majority'
+    // url: 'mongodb://localhost:27017/myshop'
 
   },
 };

@@ -56,7 +56,7 @@ module.exports.sendOrderConfirmationMail = function(recipient, order) {
  		items: order.items,
  	},
  	{
-		to: "deep.prakash.nishad@gmail.com",//order.personId.email,
+		to: order.personId.email,
 		subject: "Order confirmation"
  	},
 	function(err) {console.log(err ||"Mail Sent!");}

@@ -37,9 +37,6 @@ module.exports = {
 	    			status = "In Progress";
 	    		}
 
-	    		//To be removed
-	    		return res.successResponse({success: false, msg: "Testing"}, 201, null, true, "Order created successfully");
-
 	    		var order = await Order.create({
 	    			personId: userId, 
 	    			netPrice: (netCartWorth['totalAmount']+deliveryCharge), 

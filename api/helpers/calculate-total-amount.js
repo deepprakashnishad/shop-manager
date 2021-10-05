@@ -31,8 +31,8 @@ module.exports = {
         for (var i = inputs.cart.length - 1; i >= 0; i--) {
           var item = inputs.cart[i];
           if(item.product.discount && item.product.discount.length>0){
-            totalAmount = totalAmount + item.product.discount[0].salePrice;
-            totalDiscount = totalDiscount + item.product.discount[0].discount;
+            totalAmount = totalAmount + item.product.discount[0].salePrice * item.qty;
+            totalDiscount = totalDiscount + item.product.discount[0].discount * item.qty;
           }else{
             totalAmount = totalAmount + item.product.sellPrice * item.qty;
           }
